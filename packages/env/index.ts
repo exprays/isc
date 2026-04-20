@@ -1,5 +1,11 @@
 import { createEnv } from "@t3-oss/env-nextjs";
 import { z } from "zod";
+import { config } from "dotenv";
+import { resolve } from "path";
+
+// Load environment variables from the root .env.local file
+config({ path: resolve(__dirname, "../../.env.local") });
+config({ path: resolve(__dirname, "../../.env") });
 
 export const env = createEnv({
   server: {
@@ -34,4 +40,5 @@ export const env = createEnv({
     NEXT_PUBLIC_SUPABASE_ANON_KEY: process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY,
     NEXT_PUBLIC_RAZORPAY_KEY_ID: process.env.NEXT_PUBLIC_RAZORPAY_KEY_ID,
   },
+  skipValidation: !!process.env.SKIP_ENV_VALIDATION,
 });
