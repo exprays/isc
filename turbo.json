@@ -18,7 +18,21 @@
     },
     "dev": {
       "cache": false,
-      "persistent": true
+      "persistent": true,
+      "passThroughEnv": [
+        "GOCACHE",
+        "GOPATH",
+        "GOROOT",
+        "LocalAppData",
+        "APPDATA",
+        "USERPROFILE",
+        "TMP",
+        "TEMP",
+        "PATH",
+        "SystemRoot",
+        "SystemDrive",
+        "ComSpec"
+      ]
     },
     "lint": {
       "dependsOn": [

@@ -18,6 +18,14 @@ importers:
         specifier: 5.9.2
         version: 5.9.2
 
+  apps/compliance-svc: {}
+
+  apps/connector-worker: {}
+
+  apps/pipeline-engine: {}
+
+  apps/signal-ingest: {}
+
   apps/web:
     dependencies:
       '@clerk/nextjs':
@@ -63,6 +71,8 @@ importers:
       typescript:
         specifier: ^5
         version: 5.9.2
+
+  apps/websocket-hub: {}
 
   packages/config: {}
 

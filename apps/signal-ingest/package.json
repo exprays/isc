@@ -1,0 +1,9 @@
+{
+  "name": "signal-ingest",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "air",
+    "build": "go build -o tmp/main main.go"
+  }
+}
