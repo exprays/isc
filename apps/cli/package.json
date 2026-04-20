@@ -6,7 +6,8 @@
   },
   "scripts": {
     "build": "tsup src/index.ts --format cjs --dts --banner.js '#!/usr/bin/env node'",
-    "dev": "tsup src/index.ts --format cjs --watch --banner.js '#!/usr/bin/env node'"
+    "dev": "tsup src/index.ts --format cjs --watch --banner.js '#!/usr/bin/env node'",
+    "type-check": "tsc --noEmit"
   },
   "files": [
     "dist"
