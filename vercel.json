@@ -1,0 +1,7 @@
+{
+    "framework": "nextjs",
+    "root": "apps/web",
+    "buildCommand": "cd ../.. && pnpm turbo build --filter=web",
+    "outputDirectory": "apps/web/.next",
+    "installCommand": "pnpm install"
+}
