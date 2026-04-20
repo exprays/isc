@@ -10,6 +10,8 @@ import (
 	"github.com/joho/godotenv"
 	"github.com/rs/zerolog"
 	"github.com/rs/zerolog/log"
+	
+	authmw "isc.dev/api/internal/middleware"
 )
 
 func main() {
@@ -22,10 +24,11 @@ func main() {
 	r.Use(middleware.RequestID)
 	r.Use(middleware.Recoverer)
 	r.Use(middleware.Logger)
+	r.Use(authmw.SupabaseJWT(os.Getenv("SUPABASE_JWT_SECRET")))
 
 	r.Get("/healthz", func(w http.ResponseWriter, r *http.Request) {
 		w.WriteHeader(http.StatusOK)
-		fmt.Fprint(w, "ISC API: {Status: OK, Version: 1.0.0, Build: 20260420-0000}")
+		fmt.Fprint(w, "ok")
 	})
 
 	port := os.Getenv("PORT")
@@ -33,7 +36,7 @@ func main() {
 		port = "8080"
 	}
 
-	log.Info().Str("port", port).Msg("ISC: API Gateway starting")
+	log.Info().Str("port", port).Msg("api-gateway starting")
 	if err := http.ListenAndServe(":"+port, r); err != nil {
 		log.Fatal().Err(err).Msg("server error")
 	}

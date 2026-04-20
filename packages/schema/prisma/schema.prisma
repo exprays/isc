@@ -79,6 +79,7 @@ model Project {
   signals   Signal[]
   pipelines Pipeline[]
   sources   Connector[]
+  signalSchemas SignalSchema[]
 }
 
 // ─── Signals ──────────────────────────────────────────────────────────────────
@@ -186,4 +187,32 @@ model AuditLog {
   prevHash  String
   hash      String
   createdAt DateTime @default(now())
+}
+
+model SignalSchema {
+  id          String   @id @default(cuid())
+  projectId   String
+  source      String
+  type        String
+  shape       Json     // inferred JSON schema
+  version     Int      @default(1)
+  sampleCount Int      @default(0)
+  lastSeenAt  DateTime @default(now())
+  createdAt   DateTime @default(now())
+  project     Project  @relation(fields: [projectId], references: [id])
+
+  @@unique([projectId, source, type])
+  @@index([projectId])
+}
+
+model WsToken {
+  id        String   @id @default(cuid())
+  token     String   @unique @default(cuid())
+  userId    String
+  projectId String
+  expiresAt DateTime
+  used      Boolean  @default(false)
+  createdAt DateTime @default(now())
+
+  @@index([token])
 }
