@@ -1,16 +1,20 @@
 package main
 
 import (
+	"context"
 	"fmt"
 	"net/http"
 	"os"
 
 	"github.com/go-chi/chi/v5"
 	"github.com/go-chi/chi/v5/middleware"
+	"github.com/jackc/pgx/v5/pgxpool"
 	"github.com/joho/godotenv"
 	"github.com/rs/zerolog"
 	"github.com/rs/zerolog/log"
-	
+
+	"isc.dev/api/internal/signals"
+	"isc.dev/api/internal/wstoken"
 	authmw "isc.dev/api/internal/middleware"
 )
 
@@ -19,6 +23,14 @@ func main() {
 
 	zerolog.TimeFieldFormat = zerolog.TimeFormatUnix
 	log.Logger = log.Output(zerolog.ConsoleWriter{Out: os.Stderr})
+
+	pool, err := pgxpool.New(context.Background(), os.Getenv("DATABASE_URL"))
+	if err != nil {
+		log.Fatal().Err(err).Msg("postgres connect failed")
+	}
+
+	sigHandler := signals.NewHandler(pool)
+	wsTokenHandler := wstoken.NewHandler(pool)
 
 	r := chi.NewRouter()
 	r.Use(middleware.RequestID)
@@ -29,6 +41,15 @@ func main() {
 	r.Get("/healthz", func(w http.ResponseWriter, r *http.Request) {
 		w.WriteHeader(http.StatusOK)
 		fmt.Fprint(w, "ok")
+	})
+
+	r.Route("/v1", func(r chi.Router) {
+		r.Route("/orgs/{orgId}/projects/{projectId}", func(r chi.Router) {
+			r.Get("/signals", sigHandler.List)
+			r.Get("/signals/{signalId}", sigHandler.Get)
+			r.Get("/signals/{signalId}/trace", sigHandler.Trace)
+			r.Post("/ws-token", wsTokenHandler.Issue)
+		})
 	})
 
 	port := os.Getenv("PORT")
