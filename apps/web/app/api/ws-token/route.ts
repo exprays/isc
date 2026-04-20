@@ -1,3 +1,4 @@
+import { env } from "@isc/env";
 import { NextRequest, NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 
@@ -18,7 +19,7 @@ export async function GET(req: NextRequest) {
   const token = session.data.session?.access_token;
 
   const res = await fetch(
-    `${process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8080"}/v1/orgs/_/projects/${projectId}/ws-token`,
+    `${env.NEXT_PUBLIC_API_URL ?? "http://localhost:8080"}/v1/orgs/_/projects/${projectId}/ws-token`,
     {
       method: "POST",
       headers: { Authorization: `Bearer ${token}` },

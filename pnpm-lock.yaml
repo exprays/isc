@@ -199,14 +199,15 @@ importers:
         specifier: ^2.3.0
         version: 2.4.0
     devDependencies:
+      '@types/node':
+        specifier: ^20.19.39
+        version: 20.19.39
       tsup:
         specifier: ^8.4.0
         version: 8.5.1(jiti@2.6.1)(postcss@8.5.10)(typescript@5.9.2)
       typescript:
         specifier: ^5.9.2
         version: 5.9.2
-
-  packages/typescript-config: {}
 
   packages/ui:
     dependencies:
@@ -217,12 +218,12 @@ importers:
         specifier: ^19.2.0
         version: 19.2.0(react@19.2.0)
     devDependencies:
+      '@isc/config':
+        specifier: workspace:*
+        version: link:../config
       '@repo/eslint-config':
         specifier: workspace:*
         version: link:../eslint-config
-      '@repo/typescript-config':
-        specifier: workspace:*
-        version: link:../typescript-config
       '@types/node':
         specifier: ^22.15.3
         version: 22.15.3

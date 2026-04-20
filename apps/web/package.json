@@ -16,11 +16,11 @@
     "d3-hierarchy": "^3.1.2",
     "next": "16.2.4",
     "react": "19.2.4",
-    "react-dom": "19.2.4"
+    "react-dom": "19.2.4",
+    "@isc/env": "workspace:*"
   },
   "devDependencies": {
     "@isc/config": "workspace:*",
-    "@isc/env": "workspace:*",
     "@tailwindcss/postcss": "^4",
     "@types/node": "^20",
     "@types/react": "^19",

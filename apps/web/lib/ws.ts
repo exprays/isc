@@ -1,4 +1,4 @@
-"use client";
+import { env } from "@isc/env";
 
 type SignalEvent = {
   id: string;
@@ -51,7 +51,7 @@ export class SignalStream {
     this.opts.onStatus("connecting");
     try {
       const token = await this.opts.getToken();
-      const wsUrl = `${process.env.NEXT_PUBLIC_WS_URL ?? "wss://ws.isc.dev"}/ws?token=${encodeURIComponent(token)}`;
+      const wsUrl = `${env.NEXT_PUBLIC_WS_URL ?? "wss://ws.isc.dev"}/ws?token=${encodeURIComponent(token)}`;
 
       this.ws = new WebSocket(wsUrl);
 
