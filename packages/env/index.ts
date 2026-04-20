@@ -1,5 +1,10 @@
 import { createEnv } from "@t3-oss/env-nextjs";
 import { z } from "zod";
+import { config } from "dotenv";
+import path from "path";
+
+config({ path: path.resolve(__dirname, "../../.env.local") });
+config({ path: path.resolve(__dirname, "../../.env") });
 
 export const env = createEnv({
     server: {
