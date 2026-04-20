@@ -1,0 +1,16 @@
+{
+  "name": "@isc/config",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "files": [
+    "eslint-base.js",
+    "typescript/"
+  ],
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "keywords": [],
+  "author": "Suryakanta Subudhi",
+  "license": "ISC"
+}
