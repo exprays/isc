@@ -8,17 +8,19 @@
     "build": "tsup src/index.ts --format cjs --dts --banner.js '#!/usr/bin/env node'",
     "dev": "tsup src/index.ts --format cjs --watch --banner.js '#!/usr/bin/env node'"
   },
-  "files": ["dist"],
+  "files": [
+    "dist"
+  ],
   "dependencies": {
-    "commander": "^13.1.0",
     "@inquirer/prompts": "^7.3.2",
+    "@isc/sdk": "workspace:*",
     "chalk": "^5.4.1",
-    "ora": "^8.2.1",
-    "@isc/sdk": "workspace:*"
+    "commander": "^13.1.0",
+    "ora": "latest"
   },
   "devDependencies": {
-    "typescript": "^5.9.2",
+    "@types/node": "^20.19.39",
     "tsup": "^8.4.0",
-    "@types/node": "^20.17.22"
+    "typescript": "^5.9.2"
   }
 }
