@@ -36,3 +36,22 @@ yarn-error.log*
 # Misc
 .DS_Store
 *.pem
+
+# Go
+apps/*/tmp/
+apps/*/*.exe
+
+# Supabase
+supabase/.branches
+supabase/.temp
+
+# Env
+.env
+.env.local
+.env.*.local
+
+# Prisma
+packages/schema/node_modules/.prisma/
+
+# Turbo
+.turbo
