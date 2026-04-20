@@ -3,3 +3,7 @@ packages:
   - "packages/*"
   - "infra/*"
   - "supabase/*"
+
+ignoredBuiltDependencies:
+  - sharp
+  - unrs-resolver
