@@ -1,13 +1,191 @@
-// This is your Prisma schema file,
-// learn more about it in the docs: https://pris.ly/d/prisma-schema
-
-// Get a free hosted Postgres database in seconds: `npx create-db`
-
 generator client {
-  provider = "prisma-client"
-  output   = "../generated/prisma"
+  provider = "prisma-client-js"
 }
 
 datasource db {
-  provider = "postgresql"
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+// ─── Enums ────────────────────────────────────────────────────────────────────
+
+enum Plan {
+  FREE
+  BUILDER
+  SCALE
+  S1
+}
+
+enum Role {
+  OWNER
+  ADMIN
+  DEVELOPER
+  VIEWER
+}
+
+enum PipelineStatus {
+  DRAFT
+  ACTIVE
+  ARCHIVED
+}
+
+enum ConnectorKind {
+  SOURCE
+  DESTINATION
+}
+
+enum HealthStatus {
+  UNKNOWN
+  HEALTHY
+  DEGRADED
+  DOWN
+}
+
+enum SubStatus {
+  ACTIVE
+  PAST_DUE
+  CANCELLED
+  PAUSED
+}
+
+// ─── Identity ─────────────────────────────────────────────────────────────────
+
+model Organization {
+  id           String        @id @default(cuid())
+  name         String
+  slug         String        @unique
+  plan         Plan          @default(FREE)
+  createdAt    DateTime      @default(now())
+  members      Member[]
+  projects     Project[]
+  subscription Subscription?
+}
+
+model Member {
+  id     String       @id @default(cuid())
+  userId String
+  role   Role         @default(VIEWER)
+  org    Organization @relation(fields: [orgId], references: [id])
+  orgId  String
+
+  @@unique([userId, orgId])
+}
+
+model Project {
+  id        String       @id @default(cuid())
+  name      String
+  ingestKey String       @unique @default(cuid())
+  org       Organization @relation(fields: [orgId], references: [id])
+  orgId     String
+  signals   Signal[]
+  pipelines Pipeline[]
+  sources   Connector[]
+}
+
+// ─── Signals ──────────────────────────────────────────────────────────────────
+
+model Signal {
+  id         String    @id
+  source     String
+  type       String
+  schemaV    String    @default("1.0.0")
+  payload    Json
+  traceId    String
+  parentId   String?
+  tags       String[]
+  emittedAt  DateTime
+  ingestedAt DateTime  @default(now())
+  ttl        DateTime?
+  project    Project   @relation(fields: [projectId], references: [id])
+  projectId  String
+
+  @@index([projectId, ingestedAt(sort: Desc)])
+  @@index([traceId])
+  @@index([parentId])
+  @@index([source, type])
+}
+
+// ─── Pipelines ────────────────────────────────────────────────────────────────
+
+model Pipeline {
+  id        String           @id @default(cuid())
+  name      String
+  graph     Json
+  version   Int              @default(1)
+  status    PipelineStatus   @default(DRAFT)
+  project   Project          @relation(fields: [projectId], references: [id])
+  projectId String
+  commits   PipelineCommit[]
+}
+
+model PipelineCommit {
+  id         String   @id @default(cuid())
+  version    Int
+  diff       Json
+  message    String?
+  authorId   String
+  pipeline   Pipeline @relation(fields: [pipelineId], references: [id])
+  pipelineId String
+  createdAt  DateTime @default(now())
+}
+
+// ─── Connectors ───────────────────────────────────────────────────────────────
+
+model Connector {
+  id           String        @id @default(cuid())
+  name         String
+  kind         ConnectorKind
+  type         String
+  config       Json
+  secretRef    String?
+  healthStatus HealthStatus  @default(UNKNOWN)
+  lastChecked  DateTime?
+  project      Project       @relation(fields: [projectId], references: [id])
+  projectId    String
+}
+
+// ─── Billing ──────────────────────────────────────────────────────────────────
+
+model Subscription {
+  id               String       @id @default(cuid())
+  razorpaySubId    String       @unique
+  razorpayPlanId   String
+  status           SubStatus    @default(ACTIVE)
+  currentPeriodEnd DateTime
+  org              Organization @relation(fields: [orgId], references: [id])
+  orgId            String       @unique
+}
+
+model UsageRecord {
+  id     String @id @default(cuid())
+  orgId  String
+  metric String
+  value  BigInt
+  period String
+
+  @@unique([orgId, metric, period])
+}
+
+// ─── Labs & Audit ─────────────────────────────────────────────────────────────
+
+model LabSession {
+  id          String   @id @default(cuid())
+  name        String
+  snapshotUrl String
+  shareToken  String?  @unique
+  orgId       String
+  createdAt   DateTime @default(now())
+}
+
+model AuditLog {
+  id        String   @id @default(cuid())
+  orgId     String
+  userId    String
+  action    String
+  resource  String
+  meta      Json
+  prevHash  String
+  hash      String
+  createdAt DateTime @default(now())
 }
