@@ -7,7 +7,8 @@
     "db:generate": "prisma generate",
     "db:migrate": "prisma migrate dev",
     "db:push": "prisma db push",
-    "db:studio": "prisma studio"
+    "db:studio": "prisma studio",
+    "prisma": "prisma"
   },
   "exports": {
     ".": "./node_modules/.prisma/client/index.js"
@@ -16,6 +17,8 @@
   "author": "Suryakanta Subudhi",
   "license": "ISC",
   "devDependencies": {
+    "@isc/config": "workspace:*",
+    "@types/node": "^25.6.0",
     "prisma": "^7.7.0"
   },
   "dependencies": {

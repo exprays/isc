@@ -1,0 +1,20 @@
+{
+  "extends": "@isc/config/typescript/base.json",
+  "compilerOptions": {
+    "lib": [
+      "ES2022"
+    ],
+    "module": "NodeNext",
+    "moduleResolution": "NodeNext",
+    "types": [
+      "node"
+    ]
+  },
+  "include": [
+    "prisma.config.ts",
+    "prisma/**/*.prisma"
+  ],
+  "exclude": [
+    "node_modules"
+  ]
+}
