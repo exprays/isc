@@ -24,13 +24,13 @@ type Props = {
 export default function WebhooksPage({ params }: Props) {
   const { orgSlug, projectId } = use(params);
   const [connectors, setConnectors] = useState<Connector[]>([]);
-  const [selected, setSelected]     = useState<Connector | null>(null);
-  const [info, setInfo]             = useState<WebhookInfo | null>(null);
-  const [creating, setCreating]     = useState(false);
-  const [newName, setNewName]       = useState("");
-  const [newType, setNewType]       = useState("github");
-  const [loading, setLoading]       = useState(true);
-  const [copied, setCopied]         = useState<string | null>(null);
+  const [selected, setSelected] = useState<Connector | null>(null);
+  const [info, setInfo] = useState<WebhookInfo | null>(null);
+  const [creating, setCreating] = useState(false);
+  const [newName, setNewName] = useState("");
+  const [newType, setNewType] = useState("github");
+  const [loading, setLoading] = useState(true);
+  const [copied, setCopied] = useState<string | null>(null);
 
   useEffect(() => {
     fetch(`/api/orgs/${orgSlug}/projects/${projectId}/connectors`)
@@ -59,8 +59,8 @@ export default function WebhooksPage({ params }: Props) {
     if (data.ok) {
       setInfo({
         connectorId: data.data.id,
-        webhookUrl:  data.data.webhook_url,
-        secret:      data.data.webhook_secret,
+        webhookUrl: data.data.webhook_url,
+        secret: data.data.webhook_secret,
       });
       const res2 = await fetch(`/api/orgs/${orgSlug}/projects/${projectId}/connectors`);
       const d2 = await res2.json();
@@ -228,9 +228,9 @@ export default function WebhooksPage({ params }: Props) {
         }}>
           <div style={{ color: "var(--isc-dark-sage)", marginBottom: "0.75rem" }}>{selected.name}</div>
           <InfoRow label="connector id" value={selected.id} />
-          <InfoRow label="type"         value={selected.type} />
-          <InfoRow label="health"       value={selected.health_status} />
-          <InfoRow label="circuit"      value={selected.circuit_state} />
+          <InfoRow label="type" value={selected.type} />
+          <InfoRow label="health" value={selected.health_status} />
+          <InfoRow label="circuit" value={selected.circuit_state} />
           <div style={{ marginTop: "0.75rem" }}>
             <FieldLabel>Webhook URL</FieldLabel>
             <div style={{

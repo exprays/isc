@@ -40,7 +40,7 @@ export function PipelineBuilder({ pipelineId, projectId, orgId, initialGraph }: 
   const [shadowMode, setShadowMode]     = useState(false);
   const [showCommits, setShowCommits]   = useState(false);
   const [commits, setCommits]           = useState<any[]>([]);
-  const autoSaveTimer                   = useRef<ReturnType<typeof setTimeout>>();
+  const autoSaveTimer                   = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   // Mark dirty on any change
   const markDirty = useCallback(() => {
