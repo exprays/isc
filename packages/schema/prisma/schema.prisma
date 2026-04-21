@@ -54,6 +54,14 @@ enum DeliveryStatus {
   DEAD_LETTERED
 }
 
+enum RunStatus {
+  PENDING
+  RUNNING
+  SUCCESS
+  FAILED
+  CANCELLED
+}
+
 // ─── Identity ─────────────────────────────────────────────────────────────────
 
 model Organization {
@@ -123,6 +131,8 @@ model Pipeline {
   project   Project          @relation(fields: [projectId], references: [id])
   projectId String
   commits   PipelineCommit[]
+  runs      PipelineRun[]
+  shadows   ShadowRun[]
 }
 
 model PipelineCommit {
@@ -201,6 +211,60 @@ model AuditLog {
   prevHash  String
   hash      String
   createdAt DateTime @default(now())
+}
+
+model PipelineRun {
+  id          String        @id @default(cuid())
+  pipelineId  String
+  signalId    String
+  status      RunStatus     @default(PENDING)
+  startedAt   DateTime      @default(now())
+  finishedAt  DateTime?
+  durationMs  Int?
+  error       String?
+  nodeResults Json          // map of nodeId → NodeResult
+  shadow      Boolean       @default(false)
+  pipeline    Pipeline      @relation(fields: [pipelineId], references: [id])
+
+  @@index([pipelineId, startedAt(sort: Desc)])
+  @@index([signalId])
+  @@index([status])
+}
+
+model ShadowRun {
+  id          String   @id @default(cuid())
+  pipelineId  String
+  signalId    String
+  input       Json
+  nodeResults Json
+  suppressed  Json     // outputs that would have fired
+  createdAt   DateTime @default(now())
+  pipeline    Pipeline @relation(fields: [pipelineId], references: [id])
+
+  @@index([pipelineId, createdAt(sort: Desc)])
+}
+
+model UnitDefinition {
+  id          String   @id @default(cuid())
+  name        String
+  type        String   @unique  // "filter", "transform", "branch", "enrich", "aggregate", "dedupe", "delay", "rate_limit", "log"
+  displayName String
+  description String
+  version     String   @default("1.0.0")
+  schema      Json     // JSON schema for config form
+  builtIn     Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  installs    UnitInstall[]
+}
+
+model UnitInstall {
+  id             String   @id @default(cuid())
+  orgId          String
+  unitDefinitionId String
+  installedAt    DateTime @default(now())
+  unitDefinition UnitDefinition @relation(fields: [unitDefinitionId], references: [id])
+
+  @@unique([orgId, unitDefinitionId])
 }
 
 model SignalSchema {

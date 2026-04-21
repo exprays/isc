@@ -2,7 +2,7 @@
 // On Vercel, environment variables are injected directly into process.env.
 if (
   typeof process !== "undefined" &&
-  process.env.NODE_ENV === "development" &&
+  process.env.NODE_ENV !== "production" &&
   process.env.NEXT_RUNTIME !== "edge"
 ) {
   try {
