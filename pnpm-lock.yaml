@@ -56,6 +56,9 @@ importers:
 
   apps/web:
     dependencies:
+      '@isc/env':
+        specifier: workspace:*
+        version: link:../../packages/env
       '@supabase/ssr':
         specifier: ^0.10.2
         version: 0.10.2(@supabase/supabase-js@2.104.0)
@@ -81,9 +84,6 @@ importers:
       '@isc/config':
         specifier: workspace:*
         version: link:../../packages/config
-      '@isc/env':
-        specifier: workspace:*
-        version: link:../../packages/env
       '@tailwindcss/postcss':
         specifier: ^4
         version: 4.2.2
