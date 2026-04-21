@@ -16,6 +16,7 @@ import (
 
 	"isc.dev/connector-worker/internal/manager"
 	"isc.dev/connector-worker/internal/webhook"
+	"isc.dev/connector-worker/internal/delivery"
 )
 
 func main() {
@@ -50,6 +51,7 @@ func main() {
 
 	mgr := manager.New(pluginDir, sockDir)
 	wh  := webhook.New(pool, mgr)
+	_    = delivery.New(pool, rdb, mgr)
 
 	r := chi.NewRouter()
 	r.Use(middleware.RequestID)
