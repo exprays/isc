@@ -21,16 +21,5 @@ export default async function DashboardPage() {
         redirect("/onboarding");
     }
 
-    // Check if they have any projects in that organization
-    const project = await prisma.project.findFirst({
-        where: { orgId: member.orgId },
-        orderBy: { name: "asc" }
-    });
-
-    if (!project) {
-        // If no projects, redirect to org root
-        redirect(`/dashboard/${member.org.slug}`);
-    }
-
-    redirect(`/dashboard/${member.org.slug}/${project.id}/signals`);
+    redirect(`/dashboard/${member.org.slug}`);
 }
