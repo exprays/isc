@@ -3,8 +3,10 @@ package main
 import (
 	"context"
 	"encoding/json"
+	"fmt"
 	"net/http"
 	"os"
+	"time"
 
 	"github.com/go-chi/chi/v5"
 	"github.com/go-chi/chi/v5/middleware"
@@ -32,6 +34,43 @@ func main() {
 
 	sched.RegisterRunner("snapshot", snapJob.Run)
 
+	// Add monthly usage snapshot job
+	// This auto-registers a cron that fires at 23:00 on the last day of each month
+	// Pattern: "0 23 28-31 * *" — runs on 28-31st, handler checks if it's last day
+	pool.Exec(context.Background(), `
+		INSERT INTO "CronJob" (name, pattern, "targetType", "targetId", "projectId", "orgId")
+		SELECT
+			'monthly-usage-snapshot-' || o.id,
+			'0 23 28-31 * *',
+			'usage_snapshot',
+			o.id,
+			p.id,
+			o.id
+		FROM "Organization" o
+		JOIN "Project" p ON p."orgId" = o.id
+		WHERE o.plan = 'S1'
+		ON CONFLICT DO NOTHING
+	`)
+
+	// Register usage_snapshot runner
+	sched.RegisterRunner("usage_snapshot", func(ctx context.Context, targetID, projectID, orgID string, _ map[string]string) error {
+		// Only run on the actual last day of month
+		now := time.Now()
+		tomorrow := now.AddDate(0, 0, 1)
+		if now.Month() == tomorrow.Month() {
+			return nil // not last day
+		}
+
+		resp, err := http.Post(
+			fmt.Sprintf("%s/v1/orgs/%s/s1/usage/snapshot", os.Getenv("API_URL"), targetID),
+			"application/json", nil,
+		)
+		if err != nil {
+			return err
+		}
+		defer resp.Body.Close()
+		return nil
+	})
 	if err := sched.Start(context.Background()); err != nil {
 		log.Fatal().Err(err).Msg("scheduler start failed")
 	}
