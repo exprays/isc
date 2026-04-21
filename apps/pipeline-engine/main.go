@@ -5,7 +5,6 @@ import (
 	"encoding/json"
 	"net/http"
 	"os"
-	"time"
 
 	"github.com/go-chi/chi/v5"
 	"github.com/go-chi/chi/v5/middleware"
@@ -36,7 +35,6 @@ func main() {
 	if err != nil {
 		log.Fatal().Err(err).Msg("redis url invalid")
 	}
-	opt.ReadTimeout = 10 * time.Second
 	rdb := redis.NewClient(opt)
 
 	shutdown, err := tracing.Init(context.Background(), "pipeline-engine")
@@ -88,11 +86,4 @@ func main() {
 	}
 	log.Info().Str("port", port).Msg("pipeline-engine starting")
 	http.ListenAndServe(":"+port, router)
-}
-
-func min(a, b int) int {
-	if a < b {
-		return a
-	}
-	return b
 }

@@ -80,11 +80,12 @@ model Organization {
 }
 
 model Member {
-  id     String       @id @default(cuid())
-  userId String
-  role   Role         @default(VIEWER)
-  org    Organization @relation(fields: [orgId], references: [id])
-  orgId  String
+  id        String       @id @default(cuid())
+  userId    String
+  role      Role         @default(VIEWER)
+  org       Organization @relation(fields: [orgId], references: [id])
+  orgId     String
+  createdAt DateTime     @default(now())
 
   @@unique([userId, orgId])
 }
