@@ -13,11 +13,14 @@ import (
 	"github.com/rs/zerolog"
 	"github.com/rs/zerolog/log"
 
+	"isc.dev/api/internal/connectors"
+	"isc.dev/api/internal/labs"
+	authmw "isc.dev/api/internal/middleware"
+	"isc.dev/api/internal/pipelines"
 	"isc.dev/api/internal/signals"
 	"isc.dev/api/internal/wstoken"
-	"isc.dev/api/internal/connectors"
-	"isc.dev/api/internal/pipelines"
-	authmw "isc.dev/api/internal/middleware"
+
+	"isc.dev/pipeline-engine/pkg/sigil"
 )
 
 func main() {
@@ -35,6 +38,27 @@ func main() {
 	wsTokenHandler := wstoken.NewHandler(pool)
 	connHandler := connectors.NewHandler(pool)
 	pipeHandler := pipelines.NewHandler(pool)
+	labHandler := labs.NewHandler(pool)
+
+	labs.SigilParse = func(s string) (interface{}, error) { return sigil.Parse(s) }
+	labs.SigilEval = func(ctx context.Context, spec interface{}, signal map[string]interface{}) []labs.SigilResultShim {
+		s, ok := spec.(*sigil.SigilSpec)
+		if !ok {
+			return nil
+		}
+		res := sigil.Evaluate(ctx, s, signal)
+		var out []labs.SigilResultShim
+		for _, r := range res {
+			out = append(out, labs.SigilResultShim{
+				AssertionID: r.AssertionID,
+				SignalID:    r.SignalID,
+				Status:      r.Status,
+				Message:     r.Message,
+				Detail:      r.Detail,
+			})
+		}
+		return out
+	}
 
 	r := chi.NewRouter()
 	r.Use(middleware.RequestID)
@@ -49,6 +73,7 @@ func main() {
 
 	r.Route("/v1", func(r chi.Router) {
 		r.Get("/connectors/schema/{type}", connHandler.GetPluginSchema)
+		r.Get("/labs/shared/{token}", labHandler.GetSharedSession)
 
 		r.Route("/orgs/{orgId}/projects/{projectId}", func(r chi.Router) {
 			r.Get("/signals", sigHandler.List)
@@ -67,6 +92,19 @@ func main() {
 			r.Post("/pipelines/{pipelineId}/deploy",          pipeHandler.Deploy)
 			r.Get("/pipelines/{pipelineId}/runs",             pipeHandler.Runs)
 			r.Get("/pipelines/{pipelineId}/commits",          pipeHandler.Commits)
+
+			r.Post("/lab-sessions",                                          labHandler.CreateSession)
+			r.Get("/lab-sessions",                                           labHandler.ListSessions)
+			r.Get("/lab-sessions/{sessionId}",                               labHandler.GetSession)
+			r.Post("/lab-sessions/{sessionId}/share",                        labHandler.IssueShareToken)
+			r.Post("/lab-sessions/{sessionId}/replay",                       labHandler.Replay)
+			r.Post("/lab-sessions/{sessionId}/chaos",                        labHandler.UpsertChaos)
+			r.Get("/lab-sessions/{sessionId}/chaos",                         labHandler.GetChaos)
+			r.Post("/lab-sessions/{sessionId}/assertions",                   labHandler.CreateAssertion)
+			r.Get("/lab-sessions/{sessionId}/assertions",                    labHandler.ListAssertions)
+			r.Post("/lab-sessions/{sessionId}/assertions/{assertionId}/run", labHandler.RunAssertion)
+			r.Post("/lab-sessions/{sessionId}/diff",                         labHandler.ComputeDiff)
+			r.Get("/snapshots",                                              labHandler.ListSnapshots)
 		})
 	})
 
