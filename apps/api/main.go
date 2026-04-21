@@ -15,6 +15,7 @@ import (
 
 	"isc.dev/api/internal/signals"
 	"isc.dev/api/internal/wstoken"
+	"isc.dev/api/internal/connectors"
 	authmw "isc.dev/api/internal/middleware"
 )
 
@@ -31,6 +32,7 @@ func main() {
 
 	sigHandler := signals.NewHandler(pool)
 	wsTokenHandler := wstoken.NewHandler(pool)
+	connHandler := connectors.NewHandler(pool)
 
 	r := chi.NewRouter()
 	r.Use(middleware.RequestID)
@@ -44,11 +46,18 @@ func main() {
 	})
 
 	r.Route("/v1", func(r chi.Router) {
+		r.Get("/connectors/schema/{type}", connHandler.GetPluginSchema)
+
 		r.Route("/orgs/{orgId}/projects/{projectId}", func(r chi.Router) {
 			r.Get("/signals", sigHandler.List)
 			r.Get("/signals/{signalId}", sigHandler.Get)
 			r.Get("/signals/{signalId}/trace", sigHandler.Trace)
 			r.Post("/ws-token", wsTokenHandler.Issue)
+
+			r.Get("/connectors", connHandler.List)
+			r.Post("/connectors", connHandler.Create)
+			r.Delete("/connectors/{connectorId}", connHandler.Delete)
+			r.Get("/connectors/{connectorId}/health", connHandler.Health)
 		})
 	})
 

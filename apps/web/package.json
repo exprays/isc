@@ -10,18 +10,20 @@
     "type-check": "tsc --noEmit"
   },
   "dependencies": {
+    "@isc/env": "workspace:*",
     "@supabase/ssr": "^0.10.2",
     "@supabase/supabase-js": "^2.104.0",
     "@tanstack/react-virtual": "^3.13.24",
+    "d3": "^7.9.0",
     "d3-hierarchy": "^3.1.2",
     "next": "16.2.4",
     "react": "19.2.4",
-    "react-dom": "19.2.4",
-    "@isc/env": "workspace:*"
+    "react-dom": "19.2.4"
   },
   "devDependencies": {
     "@isc/config": "workspace:*",
     "@tailwindcss/postcss": "^4",
+    "@types/d3": "^7.4.3",
     "@types/node": "^20",
     "@types/react": "^19",
     "@types/react-dom": "^19",

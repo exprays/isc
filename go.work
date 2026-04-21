@@ -1,0 +1,13 @@
+go 1.26.1
+
+use (
+	./apps/api
+	./apps/connector-github
+	./apps/connector-http
+	./apps/connector-pagerduty
+	./apps/connector-slack
+	./apps/connector-stripe
+	./apps/connector-worker
+	./packages/sdk-go
+	./proto/gen/go
+)
