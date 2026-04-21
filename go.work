@@ -12,6 +12,7 @@ use (
 	./apps/pipeline-engine
 	./apps/signal-ingest
 	./apps/websocket-hub
+	./apps/compliance-svc
 	./packages/sdk-go
 	./proto/gen/go
 )

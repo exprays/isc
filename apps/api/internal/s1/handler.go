@@ -15,7 +15,6 @@ import (
 
 	"github.com/go-chi/chi/v5"
 	"github.com/jackc/pgx/v5/pgxpool"
-	"github.com/rs/zerolog/log"
 	"golang.org/x/crypto/bcrypt"
 )
 
@@ -158,7 +157,9 @@ image_tag   = "latest"
 		outputCmd.Dir = tfDir
 		outputBytes, _ := outputCmd.Output()
 
-		var outputs map[string]struct{ Value string `json:"value"` }
+		var outputs map[string]struct {
+			Value string `json:"value"`
+		}
 		json.Unmarshal(outputBytes, &outputs)
 
 		services := map[string]string{}
@@ -335,9 +336,9 @@ func (h *Handler) VerifyAuditChain(w http.ResponseWriter, r *http.Request) {
 
 // SLA thresholds — fixed platform-wide
 var slaThresholds = map[string]float64{
-	"ingest_p99_ms":       500,
+	"ingest_p99_ms":         500,
 	"delivery_success_rate": 99.9,
-	"uptime_pct":          99.95,
+	"uptime_pct":            99.95,
 }
 
 func (h *Handler) GetSLA(w http.ResponseWriter, r *http.Request) {
@@ -382,9 +383,9 @@ func (h *Handler) CreateAPIKey(w http.ResponseWriter, r *http.Request) {
 	orgID := chi.URLParam(r, "orgId")
 
 	var req struct {
-		Name     string   `json:"name"`
-		Scopes   []string `json:"scopes"`
-		ExpireDays int    `json:"expire_days"`
+		Name       string   `json:"name"`
+		Scopes     []string `json:"scopes"`
+		ExpireDays int      `json:"expire_days"`
 	}
 	json.NewDecoder(r.Body).Decode(&req)
 
@@ -430,13 +431,13 @@ func (h *Handler) ListAPIKeys(w http.ResponseWriter, r *http.Request) {
 	defer rows.Close()
 
 	type Row struct {
-		ID         string      `json:"id"`
-		Name       string      `json:"name"`
-		Prefix     string      `json:"prefix"`
-		Scopes     []string    `json:"scopes"`
-		LastUsedAt *time.Time  `json:"last_used_at"`
-		ExpiresAt  *time.Time  `json:"expires_at"`
-		RevokedAt  *time.Time  `json:"revoked_at"`
+		ID         string     `json:"id"`
+		Name       string     `json:"name"`
+		Prefix     string     `json:"prefix"`
+		Scopes     []string   `json:"scopes"`
+		LastUsedAt *time.Time `json:"last_used_at"`
+		ExpiresAt  *time.Time `json:"expires_at"`
+		RevokedAt  *time.Time `json:"revoked_at"`
 	}
 	var keys []Row
 	for rows.Next() {
@@ -458,18 +459,18 @@ func (h *Handler) RevokeAPIKey(w http.ResponseWriter, r *http.Request) {
 // ─── Usage & Billing ─────────────────────────────────────────────────────────
 
 func (h *Handler) GetUsage(w http.ResponseWriter, r *http.Request) {
-	orgID  := chi.URLParam(r, "orgId")
+	orgID := chi.URLParam(r, "orgId")
 	period := r.URL.Query().Get("period")
 	if period == "" {
 		period = time.Now().Format("2006-01")
 	}
 
 	var snap struct {
-		SignalsIngested  int64   `json:"signals_ingested"`
+		SignalsIngested  int64  `json:"signals_ingested"`
 		ConnectorsActive int    `json:"connectors_active"`
-		PipelineRuns    int64   `json:"pipeline_runs"`
-		ComputedAmount  int64   `json:"computed_amount_paise"`
-		Status          string  `json:"status"`
+		PipelineRuns     int64  `json:"pipeline_runs"`
+		ComputedAmount   int64  `json:"computed_amount_paise"`
+		Status           string `json:"status"`
 	}
 	h.db.QueryRow(r.Context(), `
 		SELECT "signalsIngested", "connectorsActive", "pipelineRuns",
@@ -486,7 +487,7 @@ func (h *Handler) GetUsage(w http.ResponseWriter, r *http.Request) {
 
 // SnapshotUsage is called by a cron job on the last day of each month.
 func (h *Handler) SnapshotUsage(w http.ResponseWriter, r *http.Request) {
-	orgID  := chi.URLParam(r, "orgId")
+	orgID := chi.URLParam(r, "orgId")
 	period := time.Now().Format("2006-01")
 
 	// Count signals this month
@@ -519,9 +520,9 @@ func (h *Handler) SnapshotUsage(w http.ResponseWriter, r *http.Request) {
 	// Pricing (INR paise): signals ₹0.001 each, connectors ₹999/mo each,
 	// pipeline runs ₹0.01 each — all in paise (1 INR = 100 paise)
 	const (
-		signalPricePaise    = 0.1    // ₹0.001 → 0.1 paise
-		connectorPricePaise = 99900  // ₹999 → 99900 paise
-		runPricePaise       = 1      // ₹0.01 → 1 paise
+		signalPricePaise    = 0.1   // ₹0.001 → 0.1 paise
+		connectorPricePaise = 99900 // ₹999 → 99900 paise
+		runPricePaise       = 1     // ₹0.01 → 1 paise
 	)
 	amountPaise := int64(float64(signalCount)*signalPricePaise) +
 		int64(connectorCount*connectorPricePaise) +
@@ -540,19 +541,19 @@ func (h *Handler) SnapshotUsage(w http.ResponseWriter, r *http.Request) {
 	writeJSON(w, http.StatusOK, map[string]interface{}{
 		"ok": true,
 		"data": map[string]interface{}{
-			"period":           period,
-			"signals":          signalCount,
-			"connectors":       connectorCount,
-			"runs":             runCount,
-			"amount_paise":     amountPaise,
-			"amount_inr":       fmt.Sprintf("%.2f", float64(amountPaise)/100),
+			"period":       period,
+			"signals":      signalCount,
+			"connectors":   connectorCount,
+			"runs":         runCount,
+			"amount_paise": amountPaise,
+			"amount_inr":   fmt.Sprintf("%.2f", float64(amountPaise)/100),
 		},
 	})
 }
 
 // InvoiceUsage creates a Razorpay invoice for the computed usage amount.
 func (h *Handler) InvoiceUsage(w http.ResponseWriter, r *http.Request) {
-	orgID  := chi.URLParam(r, "orgId")
+	orgID := chi.URLParam(r, "orgId")
 	period := r.URL.Query().Get("period")
 	if period == "" {
 		period = time.Now().Format("2006-01")
@@ -598,10 +599,10 @@ func (h *Handler) ComplianceChecklist(w http.ResponseWriter, r *http.Request) {
 	orgID := chi.URLParam(r, "orgId")
 
 	type CheckItem struct {
-		ID       string `json:"id"`
-		Label    string `json:"label"`
-		Status   string `json:"status"` // "pass"|"fail"|"unknown"
-		Detail   string `json:"detail"`
+		ID     string `json:"id"`
+		Label  string `json:"label"`
+		Status string `json:"status"` // "pass"|"fail"|"unknown"
+		Detail string `json:"detail"`
 	}
 
 	checks := []CheckItem{}

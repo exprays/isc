@@ -17,6 +17,7 @@ import (
 	"isc.dev/api/internal/labs"
 	authmw "isc.dev/api/internal/middleware"
 	"isc.dev/api/internal/pipelines"
+	"isc.dev/api/internal/s1"
 	"isc.dev/api/internal/signals"
 	"isc.dev/api/internal/wstoken"
 
@@ -39,6 +40,7 @@ func main() {
 	connHandler := connectors.NewHandler(pool)
 	pipeHandler := pipelines.NewHandler(pool)
 	labHandler := labs.NewHandler(pool)
+	s1Handler := s1.NewHandler(pool)
 
 	labs.SigilParse = func(s string) (interface{}, error) { return sigil.Parse(s) }
 	labs.SigilEval = func(ctx context.Context, spec interface{}, signal map[string]interface{}) []labs.SigilResultShim {
@@ -74,6 +76,24 @@ func main() {
 	r.Route("/v1", func(r chi.Router) {
 		r.Get("/connectors/schema/{type}", connHandler.GetPluginSchema)
 		r.Get("/labs/shared/{token}", labHandler.GetSharedSession)
+
+		r.Route("/orgs/{orgId}/s1", func(r chi.Router) {
+			r.Post("/provision",           s1Handler.Provision)
+			r.Get("/cluster",              s1Handler.GetCluster)
+			r.Get("/pii-rules",            s1Handler.ListPiiRules)
+			r.Post("/pii-rules",           s1Handler.CreatePiiRule)
+			r.Delete("/pii-rules/{ruleId}", s1Handler.DeletePiiRule)
+			r.Get("/audit",                s1Handler.GetAuditLog)
+			r.Post("/audit/verify",        s1Handler.VerifyAuditChain)
+			r.Get("/sla",                  s1Handler.GetSLA)
+			r.Post("/api-keys",            s1Handler.CreateAPIKey)
+			r.Get("/api-keys",             s1Handler.ListAPIKeys)
+			r.Delete("/api-keys/{keyId}",  s1Handler.RevokeAPIKey)
+			r.Get("/usage",                s1Handler.GetUsage)
+			r.Post("/usage/snapshot",      s1Handler.SnapshotUsage)
+			r.Post("/usage/invoice",       s1Handler.InvoiceUsage)
+			r.Get("/compliance",           s1Handler.ComplianceChecklist)
+		})
 
 		r.Route("/orgs/{orgId}/projects/{projectId}", func(r chi.Router) {
 			r.Get("/signals", sigHandler.List)
