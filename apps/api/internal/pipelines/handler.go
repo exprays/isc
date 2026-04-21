@@ -1,0 +1,272 @@
+package pipelines
+
+import (
+	"bytes"
+	"context"
+	"encoding/json"
+	"net/http"
+	"os"
+	"time"
+
+	"github.com/go-chi/chi/v5"
+	"github.com/jackc/pgx/v5/pgxpool"
+)
+
+type Handler struct{ db *pgxpool.Pool }
+
+func NewHandler(db *pgxpool.Pool) *Handler { return &Handler{db: db} }
+
+type CreateRequest struct {
+	Name  string      `json:"name"`
+	Graph interface{} `json:"graph"`
+}
+
+type UpdateRequest struct {
+	Name    string      `json:"name"`
+	Graph   interface{} `json:"graph"`
+	Message string      `json:"message"`
+	AuthorID string     `json:"author_id"`
+}
+
+type DeployRequest struct {
+	Shadow bool `json:"shadow"`
+}
+
+// Create handles POST /v1/orgs/:orgId/projects/:projectId/pipelines
+func (h *Handler) Create(w http.ResponseWriter, r *http.Request) {
+	projectID := chi.URLParam(r, "projectId")
+
+	var req CreateRequest
+	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
+		writeError(w, http.StatusBadRequest, "invalid JSON")
+		return
+	}
+
+	graphJSON, _ := json.Marshal(req.Graph)
+
+	var id string
+	err := h.db.QueryRow(context.Background(), `
+		INSERT INTO "Pipeline" (name, graph, "projectId", status)
+		VALUES ($1, $2, $3, 'DRAFT')
+		RETURNING id
+	`, req.Name, graphJSON, projectID).Scan(&id)
+	if err != nil {
+		writeError(w, http.StatusInternalServerError, "create failed")
+		return
+	}
+
+	writeJSON(w, http.StatusCreated, map[string]interface{}{"ok": true, "data": map[string]string{"id": id}})
+}
+
+// List handles GET /v1/orgs/:orgId/projects/:projectId/pipelines
+func (h *Handler) List(w http.ResponseWriter, r *http.Request) {
+	projectID := chi.URLParam(r, "projectId")
+
+	rows, err := h.db.Query(context.Background(), `
+		SELECT id, name, status, version, graph
+		FROM "Pipeline" WHERE "projectId" = $1
+		ORDER BY name ASC
+	`, projectID)
+	if err != nil {
+		writeError(w, http.StatusInternalServerError, "query failed")
+		return
+	}
+	defer rows.Close()
+
+	type Row struct {
+		ID      string      `json:"id"`
+		Name    string      `json:"name"`
+		Status  string      `json:"status"`
+		Version int         `json:"version"`
+		Graph   interface{} `json:"graph"`
+	}
+
+	pipelines := []Row{}
+	for rows.Next() {
+		var p Row
+		rows.Scan(&p.ID, &p.Name, &p.Status, &p.Version, &p.Graph)
+		pipelines = append(pipelines, p)
+	}
+
+	writeJSON(w, http.StatusOK, map[string]interface{}{"ok": true, "data": pipelines})
+}
+
+// Update handles PUT /v1/orgs/:orgId/projects/:projectId/pipelines/:pipelineId
+func (h *Handler) Update(w http.ResponseWriter, r *http.Request) {
+	pipelineID := chi.URLParam(r, "pipelineId")
+
+	var req UpdateRequest
+	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
+		writeError(w, http.StatusBadRequest, "invalid JSON")
+		return
+	}
+
+	graphJSON, _ := json.Marshal(req.Graph)
+
+	// Get current version
+	var currentVersion int
+	var currentGraph []byte
+	h.db.QueryRow(context.Background(), `
+		SELECT version, graph FROM "Pipeline" WHERE id = $1
+	`, pipelineID).Scan(&currentVersion, &currentGraph)
+
+	newVersion := currentVersion + 1
+
+	// Compute simple diff (before/after graph)
+	diff, _ := json.Marshal(map[string]interface{}{
+		"before": json.RawMessage(currentGraph),
+		"after":  json.RawMessage(graphJSON),
+	})
+
+	_, err := h.db.Exec(context.Background(), `
+		UPDATE "Pipeline" SET graph = $1, version = $2 WHERE id = $3
+	`, graphJSON, newVersion, pipelineID)
+	if err != nil {
+		writeError(w, http.StatusInternalServerError, "update failed")
+		return
+	}
+
+	// Store commit
+	authorID := req.AuthorID
+	if authorID == "" {
+		authorID = "system"
+	}
+	h.db.Exec(context.Background(), `
+		INSERT INTO "PipelineCommit" ("pipelineId", version, diff, message, "authorId")
+		VALUES ($1, $2, $3, $4, $5)
+	`, pipelineID, newVersion, diff, req.Message, authorID)
+
+	writeJSON(w, http.StatusOK, map[string]interface{}{
+		"ok": true,
+		"data": map[string]interface{}{"version": newVersion},
+	})
+}
+
+// Deploy handles POST /v1/.../pipelines/:pipelineId/deploy
+func (h *Handler) Deploy(w http.ResponseWriter, r *http.Request) {
+	pipelineID := chi.URLParam(r, "pipelineId")
+	projectID  := chi.URLParam(r, "projectId")
+
+	var req DeployRequest
+	json.NewDecoder(r.Body).Decode(&req)
+
+	if !req.Shadow {
+		h.db.Exec(context.Background(), `
+			UPDATE "Pipeline" SET status = 'ACTIVE' WHERE id = $1
+		`, pipelineID)
+	}
+
+	writeJSON(w, http.StatusOK, map[string]interface{}{
+		"ok": true,
+		"data": map[string]interface{}{
+			"pipeline_id": pipelineID,
+			"project_id":  projectID,
+			"shadow":      req.Shadow,
+			"deployed_at": time.Now(),
+		},
+	})
+}
+
+// Runs handles GET /v1/.../pipelines/:pipelineId/runs
+func (h *Handler) Runs(w http.ResponseWriter, r *http.Request) {
+	pipelineID := chi.URLParam(r, "pipelineId")
+
+	rows, err := h.db.Query(context.Background(), `
+		SELECT id, "signalId", status, "startedAt", "finishedAt", "durationMs", error, shadow
+		FROM "PipelineRun"
+		WHERE "pipelineId" = $1
+		ORDER BY "startedAt" DESC
+		LIMIT 50
+	`, pipelineID)
+	if err != nil {
+		writeError(w, http.StatusInternalServerError, "query failed")
+		return
+	}
+	defer rows.Close()
+
+	type RunRow struct {
+		ID         string      `json:"id"`
+		SignalID   string      `json:"signal_id"`
+		Status     string      `json:"status"`
+		StartedAt  time.Time   `json:"started_at"`
+		FinishedAt *time.Time  `json:"finished_at"`
+		DurationMs *int        `json:"duration_ms"`
+		Error      *string     `json:"error"`
+		Shadow     bool        `json:"shadow"`
+	}
+
+	var runs []RunRow
+	for rows.Next() {
+		var rr RunRow
+		rows.Scan(&rr.ID, &rr.SignalID, &rr.Status,
+			&rr.StartedAt, &rr.FinishedAt, &rr.DurationMs,
+			&rr.Error, &rr.Shadow)
+		runs = append(runs, rr)
+	}
+
+	writeJSON(w, http.StatusOK, map[string]interface{}{"ok": true, "data": runs})
+}
+
+// Commits handles GET /v1/.../pipelines/:pipelineId/commits
+func (h *Handler) Commits(w http.ResponseWriter, r *http.Request) {
+	pipelineID := chi.URLParam(r, "pipelineId")
+
+	rows, err := h.db.Query(context.Background(), `
+		SELECT id, version, message, "authorId", "createdAt"
+		FROM "PipelineCommit"
+		WHERE "pipelineId" = $1
+		ORDER BY version DESC
+	`, pipelineID)
+	if err != nil {
+		writeError(w, http.StatusInternalServerError, "query failed")
+		return
+	}
+	defer rows.Close()
+
+	type CommitRow struct {
+		ID        string    `json:"id"`
+		Version   int       `json:"version"`
+		Message   *string   `json:"message"`
+		AuthorID  string    `json:"author_id"`
+		CreatedAt time.Time `json:"created_at"`
+	}
+
+	var commits []CommitRow
+	for rows.Next() {
+		var c CommitRow
+		rows.Scan(&c.ID, &c.Version, &c.Message, &c.AuthorID, &c.CreatedAt)
+		commits = append(commits, c)
+	}
+
+	writeJSON(w, http.StatusOK, map[string]interface{}{"ok": true, "data": commits})
+}
+
+func writeJSON(w http.ResponseWriter, status int, v interface{}) {
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(status)
+	json.NewEncoder(w).Encode(v)
+}
+
+func writeError(w http.ResponseWriter, status int, msg string) {
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(status)
+	json.NewEncoder(w).Encode(map[string]interface{}{"ok": false, "error": msg})
+}
+
+func pipelineEngineURL() string {
+	u := os.Getenv("PIPELINE_ENGINE_URL")
+	if u == "" {
+		return "http://localhost:8084"
+	}
+	return u
+}
+
+func enqueueJob(job interface{}) error {
+	b, _ := json.Marshal(job)
+	resp, err := http.Post(pipelineEngineURL()+"/v1/run", "application/json", bytes.NewReader(b))
+	if err != nil {
+		return err
+	}
+	defer resp.Body.Close()
+	return nil
+}
