@@ -36,6 +36,7 @@ func (r *Runner) Start(ctx context.Context) {
 			job, err := r.queue.Dequeue(ctx)
 			if err != nil {
 				log.Error().Err(err).Msg("dequeue error")
+				time.Sleep(1 * time.Second)
 				continue
 			}
 			if job == nil {

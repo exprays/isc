@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"net/http"
 	"os"
+	"time"
 
 	"github.com/go-chi/chi/v5"
 	"github.com/go-chi/chi/v5/middleware"
@@ -33,6 +34,7 @@ func main() {
 	if err != nil {
 		log.Fatal().Err(err).Msg("redis url invalid")
 	}
+	opt.ReadTimeout = 10 * time.Second
 	rdb := redis.NewClient(opt)
 
 	// Inject Redis into units that need it
