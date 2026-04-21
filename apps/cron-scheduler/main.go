@@ -17,6 +17,10 @@ import (
 
 	"isc.dev/cron-scheduler/internal/jobs"
 	"isc.dev/cron-scheduler/internal/scheduler"
+	"isc.dev/sdk-go/ratelimit"
+	"isc.dev/sdk-go/tracing"
+
+	"github.com/redis/go-redis/v9"
 )
 
 func main() {
@@ -28,6 +32,18 @@ func main() {
 	if err != nil {
 		log.Fatal().Err(err).Msg("postgres failed")
 	}
+
+	rdb := redis.NewClient(&redis.Options{
+		Addr: os.Getenv("REDIS_URL"),
+	})
+
+	shutdown, err := tracing.Init(context.Background(), "cron-scheduler")
+	if err != nil {
+		log.Warn().Err(err).Msg("tracing init failed")
+	}
+	defer shutdown()
+
+	limiter := ratelimit.New(rdb, pool)
 
 	sched := scheduler.New(pool)
 	snapJob := jobs.NewSnapshotJob(pool)
@@ -78,6 +94,10 @@ func main() {
 
 	r := chi.NewRouter()
 	r.Use(middleware.RequestID, middleware.Recoverer, middleware.Logger)
+	r.Use(tracing.Middleware("cron-scheduler"))
+	r.Use(limiter.Middleware(func(r *http.Request) string {
+		return "ip:" + r.RemoteAddr
+	}))
 
 	// CRUD for CronJobs
 	r.Post("/v1/cron-jobs", func(w http.ResponseWriter, r *http.Request) {
@@ -198,6 +218,13 @@ func main() {
 	}
 	log.Info().Str("port", port).Msg("cron-scheduler starting")
 	http.ListenAndServe(":"+port, r)
+}
+
+func min(a, b int) int {
+	if a < b {
+		return a
+	}
+	return b
 }
 
 func writeJSON(w http.ResponseWriter, status int, v interface{}) {

@@ -17,6 +17,8 @@ import (
 	"isc.dev/connector-worker/internal/manager"
 	"isc.dev/connector-worker/internal/webhook"
 	"isc.dev/connector-worker/internal/delivery"
+	"isc.dev/sdk-go/ratelimit"
+	"isc.dev/sdk-go/tracing"
 )
 
 func main() {
@@ -38,6 +40,14 @@ func main() {
 		log.Fatal().Err(err).Msg("redis url invalid")
 	}
 	rdb := redis.NewClient(opt)
+
+	shutdown, err := tracing.Init(context.Background(), "connector-worker")
+	if err != nil {
+		log.Warn().Err(err).Msg("tracing init failed")
+	}
+	defer shutdown()
+
+	limiter := ratelimit.New(rdb, pool)
 
 	pluginDir := os.Getenv("ISC_PLUGIN_DIR")
 	if pluginDir == "" {
@@ -68,6 +78,10 @@ func main() {
 	r.Use(middleware.RequestID)
 	r.Use(middleware.Recoverer)
 	r.Use(middleware.Logger)
+	r.Use(tracing.Middleware("connector-worker"))
+	r.Use(limiter.Middleware(func(r *http.Request) string {
+		return "ip:" + r.RemoteAddr
+	}))
 
 	r.Post("/webhooks/{connectorId}", wh.Receive)
 	r.Get("/healthz", func(w http.ResponseWriter, r *http.Request) {
@@ -80,4 +94,11 @@ func main() {
 	}
 	log.Info().Str("port", port).Msg("connector-worker starting")
 	http.ListenAndServe(":"+port, r)
+}
+
+func min(a, b int) int {
+	if a < b {
+		return a
+	}
+	return b
 }

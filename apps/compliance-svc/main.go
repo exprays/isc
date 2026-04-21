@@ -15,6 +15,10 @@ import (
 
 	"isc.dev/compliance-svc/internal/audit"
 	"isc.dev/compliance-svc/internal/pii"
+	"isc.dev/sdk-go/ratelimit"
+	"isc.dev/sdk-go/tracing"
+
+	"github.com/redis/go-redis/v9"
 )
 
 func main() {
@@ -27,11 +31,27 @@ func main() {
 		log.Fatal().Err(err).Msg("postgres failed")
 	}
 
+	rdb := redis.NewClient(&redis.Options{
+		Addr: os.Getenv("REDIS_URL"),
+	})
+
+	shutdown, err := tracing.Init(context.Background(), "compliance-svc")
+	if err != nil {
+		log.Warn().Err(err).Msg("tracing init failed")
+	}
+	defer shutdown()
+
+	limiter := ratelimit.New(rdb, pool)
+
 	redactor := pii.New(pool)
 	chain    := audit.New(pool)
 
 	r := chi.NewRouter()
 	r.Use(middleware.RequestID, middleware.Recoverer, middleware.Logger)
+	r.Use(tracing.Middleware("compliance-svc"))
+	r.Use(limiter.Middleware(func(r *http.Request) string {
+		return "ip:" + r.RemoteAddr
+	}))
 
 	// ── PII Redaction ─────────────────────────────────────────────────────────
 
@@ -93,6 +113,13 @@ func main() {
 	}
 	log.Info().Str("port", port).Msg("compliance-svc starting")
 	http.ListenAndServe(":"+port, r)
+}
+
+func min(a, b int) int {
+	if a < b {
+		return a
+	}
+	return b
 }
 
 func writeJSON(w http.ResponseWriter, status int, v interface{}) {

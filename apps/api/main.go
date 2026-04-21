@@ -22,6 +22,10 @@ import (
 	"isc.dev/api/internal/wstoken"
 
 	"isc.dev/pipeline-engine/pkg/sigil"
+	"isc.dev/sdk-go/ratelimit"
+	"isc.dev/sdk-go/tracing"
+
+	"github.com/redis/go-redis/v9"
 )
 
 func main() {
@@ -34,6 +38,18 @@ func main() {
 	if err != nil {
 		log.Fatal().Err(err).Msg("postgres connect failed")
 	}
+
+	rdb := redis.NewClient(&redis.Options{
+		Addr: os.Getenv("REDIS_URL"),
+	})
+
+	shutdown, err := tracing.Init(context.Background(), "api-gateway")
+	if err != nil {
+		log.Warn().Err(err).Msg("tracing init failed")
+	}
+	defer shutdown()
+
+	limiter := ratelimit.New(rdb, pool)
 
 	sigHandler := signals.NewHandler(pool)
 	wsTokenHandler := wstoken.NewHandler(pool)
@@ -66,6 +82,19 @@ func main() {
 	r.Use(middleware.RequestID)
 	r.Use(middleware.Recoverer)
 	r.Use(middleware.Logger)
+	r.Use(tracing.Middleware("api-gateway"))
+	r.Use(limiter.Middleware(func(r *http.Request) string {
+		if key := r.Header.Get("X-ISC-Project-Key"); key != "" {
+			return "apikey:" + key
+		}
+		if key := r.Header.Get("X-ISC-API-Key"); key != "" {
+			return "s1key:" + key
+		}
+		if auth := r.Header.Get("Authorization"); auth != "" {
+			return "jwt:" + auth[len("Bearer "):min(len(auth), 40)]
+		}
+		return "ip:" + r.RemoteAddr
+	}))
 	r.Use(authmw.SupabaseJWT(os.Getenv("SUPABASE_JWT_SECRET")))
 
 	r.Get("/healthz", func(w http.ResponseWriter, r *http.Request) {
@@ -137,4 +166,11 @@ func main() {
 	if err := http.ListenAndServe(":"+port, r); err != nil {
 		log.Fatal().Err(err).Msg("server error")
 	}
+}
+
+func min(a, b int) int {
+	if a < b {
+		return a
+	}
+	return b
 }

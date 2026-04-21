@@ -2,11 +2,12 @@ import * as dotenv from "dotenv";
 import path from "path";
 dotenv.config({ path: path.resolve(__dirname, "../../../.env.local") });
 import { PrismaClient, Plan, Role, PipelineStatus, ConnectorKind } from "@prisma/client";
+import { PrismaPg } from "@prisma/adapter-pg";
+import { Pool } from "pg";
 
-console.log("DATABASE_URL:", process.env.DATABASE_URL ? "defined" : "undefined");
-const prisma = new PrismaClient({
-  log: ['error', 'info', 'warn'],
-});
+const pool = new Pool({ connectionString: process.env.DATABASE_URL });
+const adapter = new PrismaPg(pool);
+const prisma = new PrismaClient({ adapter });
 
 async function main() {
   console.log("🌱 Seeding ISC test data...");

@@ -1,0 +1,20 @@
+[
+  {
+    "url": "https://api.isc.dev/healthz",
+    "name": "API Gateway",
+    "monitor_type": "status",
+    "check_frequency": 30
+  },
+  {
+    "url": "https://ingest.isc.dev/healthz",
+    "name": "Signal Ingest",
+    "monitor_type": "status",
+    "check_frequency": 30
+  },
+  {
+    "url": "https://ws.isc.dev/healthz",
+    "name": "WebSocket Hub",
+    "monitor_type": "status",
+    "check_frequency": 30
+  }
+]

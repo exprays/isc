@@ -18,6 +18,8 @@ import (
 	"isc.dev/pipeline-engine/internal/queue"
 	"isc.dev/pipeline-engine/internal/runner"
 	"isc.dev/pipeline-engine/internal/units"
+	"isc.dev/sdk-go/ratelimit"
+	"isc.dev/sdk-go/tracing"
 )
 
 func main() {
@@ -37,6 +39,14 @@ func main() {
 	opt.ReadTimeout = 10 * time.Second
 	rdb := redis.NewClient(opt)
 
+	shutdown, err := tracing.Init(context.Background(), "pipeline-engine")
+	if err != nil {
+		log.Warn().Err(err).Msg("tracing init failed")
+	}
+	defer shutdown()
+
+	limiter := ratelimit.New(rdb, pool)
+
 	// Inject Redis into units that need it
 	units.RedisClient = rdb
 
@@ -46,6 +56,10 @@ func main() {
 	// HTTP server for enqueueing + health
 	router := chi.NewRouter()
 	router.Use(middleware.RequestID, middleware.Recoverer, middleware.Logger)
+	router.Use(tracing.Middleware("pipeline-engine"))
+	router.Use(limiter.Middleware(func(r *http.Request) string {
+		return "ip:" + r.RemoteAddr
+	}))
 
 	router.Post("/v1/run", func(w http.ResponseWriter, req *http.Request) {
 		var job queue.Job
@@ -74,4 +88,11 @@ func main() {
 	}
 	log.Info().Str("port", port).Msg("pipeline-engine starting")
 	http.ListenAndServe(":"+port, router)
+}
+
+func min(a, b int) int {
+	if a < b {
+		return a
+	}
+	return b
 }

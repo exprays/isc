@@ -14,6 +14,8 @@ import (
 	"github.com/rs/zerolog/log"
 
 	"isc.dev/websocket-hub/internal/hub"
+	"isc.dev/sdk-go/ratelimit"
+	"isc.dev/sdk-go/tracing"
 )
 
 func main() {
@@ -32,11 +34,23 @@ func main() {
 	}
 	rdb := redis.NewClient(opt)
 
+	shutdown, err := tracing.Init(context.Background(), "websocket-hub")
+	if err != nil {
+		log.Warn().Err(err).Msg("tracing init failed")
+	}
+	defer shutdown()
+
+	limiter := ratelimit.New(rdb, pool)
+
 	h := hub.New(pool, rdb)
 
 	r := chi.NewRouter()
 	r.Use(middleware.RequestID)
 	r.Use(middleware.Recoverer)
+	r.Use(tracing.Middleware("websocket-hub"))
+	r.Use(limiter.Middleware(func(r *http.Request) string {
+		return "ip:" + r.RemoteAddr
+	}))
 
 	r.Get("/ws", h.ServeWS)
 	r.Get("/healthz", func(w http.ResponseWriter, r *http.Request) {
@@ -49,4 +63,11 @@ func main() {
 	}
 	log.Info().Str("port", port).Msg("websocket-hub starting")
 	http.ListenAndServe(":"+port, r)
+}
+
+func min(a, b int) int {
+	if a < b {
+		return a
+	}
+	return b
 }

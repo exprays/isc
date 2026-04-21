@@ -1,6 +1,7 @@
 package main
 
 import (
+	"context"
 	"net/http"
 	"os"
 
@@ -12,6 +13,8 @@ import (
 
 	"isc.dev/signal-ingest/internal/db"
 	"isc.dev/signal-ingest/internal/ingest"
+	"isc.dev/sdk-go/ratelimit"
+	"isc.dev/sdk-go/tracing"
 )
 
 func main() {
@@ -21,7 +24,15 @@ func main() {
 	log.Logger = log.Output(zerolog.ConsoleWriter{Out: os.Stderr})
 
 	pool := db.MustConnect(os.Getenv("DATABASE_URL"))
-	rdb  := db.MustRedis(os.Getenv("REDIS_URL"))
+	rdb := db.MustRedis(os.Getenv("REDIS_URL"))
+
+	shutdown, err := tracing.Init(context.Background(), "signal-ingest")
+	if err != nil {
+		log.Warn().Err(err).Msg("tracing init failed")
+	}
+	defer shutdown()
+
+	limiter := ratelimit.New(rdb, pool)
 
 	h := ingest.NewHandler(pool, rdb)
 
@@ -29,6 +40,13 @@ func main() {
 	r.Use(middleware.RequestID)
 	r.Use(middleware.Recoverer)
 	r.Use(middleware.Logger)
+	r.Use(tracing.Middleware("signal-ingest"))
+	r.Use(limiter.Middleware(func(r *http.Request) string {
+		if key := r.Header.Get("X-ISC-Project-Key"); key != "" {
+			return "apikey:" + key
+		}
+		return "ip:" + r.RemoteAddr
+	}))
 
 	r.Post("/v1/signals",   h.IngestOne)
 	r.Post("/v1/signals/batch", h.IngestBatch)
@@ -45,4 +63,11 @@ func main() {
 	if err := http.ListenAndServe(":"+port, r); err != nil {
 		log.Fatal().Err(err).Msg("server error")
 	}
+}
+
+func min(a, b int) int {
+	if a < b {
+		return a
+	}
+	return b
 }
