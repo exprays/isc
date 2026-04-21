@@ -34,7 +34,13 @@ export function SignalStreamView({ projectId, orgId }: Props) {
 
   const getToken = useCallback(async () => {
     const res = await fetch(`/api/ws-token?projectId=${projectId}`);
+    if (!res.ok) {
+      throw new Error(`ws-token request failed: ${res.status}`);
+    }
     const data = await res.json();
+    if (!data.token) {
+      throw new Error("ws-token response missing token");
+    }
     return data.token as string;
   }, [projectId]);
 
