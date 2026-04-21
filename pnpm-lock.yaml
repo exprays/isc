@@ -59,6 +59,9 @@ importers:
       '@isc/env':
         specifier: workspace:*
         version: link:../../packages/env
+      '@isc/schema':
+        specifier: workspace:*
+        version: link:../../packages/schema
       '@supabase/ssr':
         specifier: ^0.10.2
         version: 0.10.2(@supabase/supabase-js@2.104.0)

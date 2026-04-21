@@ -15,38 +15,31 @@ export default function IntegrationsPage({ params }: Props) {
   const [refresh, setRefresh]       = useState(0);
 
   return (
-    <div style={{ height: "100vh", display: "flex", flexDirection: "column" }}>
-      <div style={{
-        padding: "1rem 1.5rem",
-        borderBottom: "1px solid var(--isc-sage)",
-        fontFamily: "var(--font-display)",
-        fontSize: "0.8rem",
-        color: "var(--isc-dark-sage)",
-        background: "var(--isc-surface)",
-        letterSpacing: "0.05em",
-        display: "flex",
-        justifyContent: "space-between",
-        alignItems: "center",
-      }}>
-        <span>ISC / {orgSlug} / {projectId} / integrations</span>
+    <div style={{ display: "flex", flexDirection: "column", gap: "2rem" }}>
+      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-end" }}>
+        <div>
+          <h1 style={{ fontSize: "1.5rem", marginBottom: "0.5rem" }}>Integrations_</h1>
+          <p style={{ opacity: 0.6, fontSize: "0.875rem" }}>Connect your external services and signals.</p>
+        </div>
         <button
           onClick={() => setShowCreate(true)}
           style={{
-            padding: "0.4rem 0.8rem",
+            padding: "0.5rem 1rem",
             background: "var(--isc-dark-sage)",
             color: "var(--isc-sage)",
             fontFamily: "var(--font-display)",
-            fontSize: "0.72rem",
+            fontSize: "0.75rem",
+            fontWeight: "bold",
             border: "none",
             cursor: "pointer",
-            letterSpacing: "0.05em",
           }}
         >
-          + new_connector()
+          + NEW_CONNECTOR()
         </button>
       </div>
 
-      <div style={{ flex: 1, overflow: "hidden" }}>
+      <div style={{ background: "var(--isc-surface)", border: "1px solid var(--isc-sage)", minHeight: "400px" }}>
+
         <ConnectorHealthMap
           key={refresh}
           projectId={projectId}

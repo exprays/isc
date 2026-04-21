@@ -33,3 +33,12 @@ label,
 .mono {
   font-family: var(--font-display), monospace;
 }
+
+.sidebar-item:hover {
+  background: var(--isc-canvas) !important;
+}
+
+.sidebar-item[aria-current="page"] {
+  background: var(--isc-sage) !important;
+  font-weight: 600;
+}

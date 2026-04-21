@@ -11,6 +11,7 @@
   },
   "dependencies": {
     "@isc/env": "workspace:*",
+    "@isc/schema": "workspace:*",
     "@supabase/ssr": "^0.10.2",
     "@supabase/supabase-js": "^2.104.0",
     "@tanstack/react-virtual": "^3.13.24",

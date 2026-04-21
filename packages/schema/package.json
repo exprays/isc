@@ -2,7 +2,8 @@
   "name": "@isc/schema",
   "version": "1.0.0",
   "description": "",
-  "main": "index.js",
+  "main": "./index.ts",
+  "types": "./index.ts",
   "scripts": {
     "db:generate": "prisma generate",
     "db:migrate": "prisma migrate dev",
@@ -11,7 +12,7 @@
     "prisma": "prisma"
   },
   "exports": {
-    ".": "./node_modules/.prisma/client/index.js"
+    ".": "./index.ts"
   },
   "keywords": [],
   "author": "Suryakanta Subudhi",
