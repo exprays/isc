@@ -1,0 +1,100 @@
+syntax = "proto3";
+
+package connector;
+
+import "google/protobuf/empty.proto";
+
+option go_package = "isc.dev/proto/connector";
+
+// ─── Config Schema ────────────────────────────────────────────────────────────
+
+message SchemaField {
+  string name        = 1;
+  string type        = 2;  // "string" | "number" | "boolean" | "select"
+  string label       = 3;
+  bool   required    = 4;
+  string placeholder = 5;
+  string description = 6;
+  repeated string options = 7; // for "select" type
+  bool   secret      = 8;      // masked in UI, stored in env/secret manager
+}
+
+message GetSchemaResponse {
+  repeated SchemaField fields = 1;
+  string connector_type       = 2; // "github", "stripe", "slack" etc.
+  string display_name         = 3;
+  string kind                 = 4; // "SOURCE" | "DESTINATION"
+  string icon_url             = 5;
+}
+
+// ─── Health ───────────────────────────────────────────────────────────────────
+
+message HealthRequest  {}
+message HealthResponse {
+  bool   healthy = 1;
+  string message = 2;
+  int64  latency_ms = 3;
+}
+
+// ─── Validate Config ─────────────────────────────────────────────────────────
+
+message ValidateRequest {
+  map<string, string> config = 1;
+}
+message ValidateResponse {
+  bool            valid  = 1;
+  repeated string errors = 2;
+}
+
+// ─── Receive (Source connectors) ─────────────────────────────────────────────
+
+message StartReceiveRequest {
+  map<string, string> config     = 1;
+  string              project_id = 2;
+  string              ingest_url = 3;
+  string              ingest_key = 4;
+}
+message StartReceiveResponse {
+  bool   ok      = 1;
+  string message = 2;
+}
+
+message StopReceiveRequest  {}
+message StopReceiveResponse { bool ok = 1; }
+
+// ─── Deliver (Destination connectors) ────────────────────────────────────────
+
+message DeliverRequest {
+  map<string, string> config    = 1;
+  string              signal_id = 2;
+  bytes               payload   = 3; // JSON-encoded signal
+}
+message DeliverResponse {
+  bool   ok         = 1;
+  string message    = 2;
+  int64  latency_ms = 3;
+}
+
+// ─── Webhook (ISC-generated endpoint) ────────────────────────────────────────
+
+message WebhookRequest {
+  string              connector_id = 1;
+  map<string, string> headers      = 2;
+  bytes               body         = 3;
+}
+message WebhookResponse {
+  bool   ok      = 1;
+  string message = 2;
+}
+
+// ─── Service ──────────────────────────────────────────────────────────────────
+
+service ConnectorPlugin {
+  rpc GetSchema      (google.protobuf.Empty) returns (GetSchemaResponse);
+  rpc Health         (HealthRequest)         returns (HealthResponse);
+  rpc ValidateConfig (ValidateRequest)       returns (ValidateResponse);
+  rpc StartReceive   (StartReceiveRequest)   returns (StartReceiveResponse);
+  rpc StopReceive    (StopReceiveRequest)    returns (StopReceiveResponse);
+  rpc Deliver        (DeliverRequest)        returns (DeliverResponse);
+  rpc HandleWebhook  (WebhookRequest)        returns (WebhookResponse);
+}
