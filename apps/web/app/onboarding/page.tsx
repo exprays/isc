@@ -22,7 +22,7 @@ export default function OnboardingPage() {
 
     if (res.ok) {
       const { org } = await res.json();
-      router.push(`/${org.slug}`);
+      router.push(`/dashboard/${org.slug}`);
     } else {
       setLoading(false);
       alert("Failed to create organization");

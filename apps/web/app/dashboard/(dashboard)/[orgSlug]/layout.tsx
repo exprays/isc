@@ -40,11 +40,6 @@ export default async function OrgLayout(props: {
     orderBy: { name: "asc" },
   });
 
-  // If no projectId is provided in the URL, redirect to the first project
-  if (!projectId && projects.length > 0 && projects[0]) {
-    redirect(`/${orgSlug}/${projects[0].id}/signals`);
-  }
-
   const currentProject = projects.find((p) => p.id === projectId);
 
   return (

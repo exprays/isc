@@ -62,7 +62,7 @@ export function OrganizationSwitcher({ orgs, currentOrg }: OrgSwitcherProps) {
                 key={org.slug}
                 onClick={() => {
                   setIsOpen(false);
-                  router.push(`/${org.slug}`);
+                  router.push(`/dashboard/${org.slug}`);
                 }}
                 style={{
                   padding: "0.75rem",

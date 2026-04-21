@@ -28,9 +28,9 @@ export default async function DashboardPage() {
   });
 
   if (!project) {
-    // If no projects, redirect to org root or onboarding project
-    redirect(`/${member.org.slug}/setup`);
+    // If no projects, redirect to org root
+    redirect(`/dashboard/${member.org.slug}`);
   }
 
-  redirect(`/${member.org.slug}/${project.id}/signals`);
+  redirect(`/dashboard/${member.org.slug}/${project.id}/signals`);
 }

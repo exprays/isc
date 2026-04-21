@@ -50,10 +50,10 @@ export function DashboardShell({
           <div style={{ margin: "1.5rem 0 0.5rem 0.5rem", fontSize: "0.65rem", fontWeight: "bold", opacity: 0.4, letterSpacing: "0.1em" }}>
             RESOURCES
           </div>
-          <SidebarItem href={`/${currentOrg.slug}/${currentProject?.id}/signals`} icon="📡">Signals</SidebarItem>
-          <SidebarItem href={`/${currentOrg.slug}/${currentProject?.id}/pipelines`} icon="🔗">Pipelines</SidebarItem>
-          <SidebarItem href={`/${currentOrg.slug}/${currentProject?.id}/integrations`} icon="🔌">Integrations</SidebarItem>
-          <SidebarItem href={`/${currentOrg.slug}/${currentProject?.id}/lab`} icon="🧪">Lab</SidebarItem>
+          <SidebarItem href={`/dashboard/${currentOrg.slug}/${currentProject?.id}/signals`} icon="📡">Signals</SidebarItem>
+          <SidebarItem href={`/dashboard/${currentOrg.slug}/${currentProject?.id}/pipelines`} icon="🔗">Pipelines</SidebarItem>
+          <SidebarItem href={`/dashboard/${currentOrg.slug}/${currentProject?.id}/integrations`} icon="🔌">Integrations</SidebarItem>
+          <SidebarItem href={`/dashboard/${currentOrg.slug}/${currentProject?.id}/lab`} icon="🧪">Lab</SidebarItem>
         </nav>
 
         <div style={{ padding: "1rem", borderTop: "1px solid var(--isc-sage)", display: "flex", flexDirection: "column", gap: "0.5rem" }}>

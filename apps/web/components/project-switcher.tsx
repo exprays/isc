@@ -19,8 +19,8 @@ export function ProjectSwitcher({ projects, currentProject, orgSlug }: ProjectSw
         // Construct the project base URL - preserve the current view if possible
         // e.g. /org/proj1/signals -> /org/proj2/signals
         const pathParts = pathname.split("/");
-        const baseView = pathParts[3] || "signals";
-        const href = `/${orgSlug}/${project.id}/${baseView}`;
+        const baseView = pathParts[4] || "signals";
+        const href = `/dashboard/${orgSlug}/${project.id}/${baseView}`;
 
         return (
           <Link
@@ -46,7 +46,7 @@ export function ProjectSwitcher({ projects, currentProject, orgSlug }: ProjectSw
       })}
       
       <Link
-        href={`/${orgSlug}/new-project`}
+        href={`/dashboard/${orgSlug}/new-project`}
         style={{
           padding: "0.5rem 0.75rem",
           fontSize: "0.75rem",
