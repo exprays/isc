@@ -53,6 +53,17 @@ func main() {
 	wh  := webhook.New(pool, mgr)
 	_    = delivery.New(pool, rdb, mgr)
 
+	// Log available plugins at startup
+	if files, err := os.ReadDir(pluginDir); err == nil {
+		available := []string{}
+		for _, f := range files {
+			if !f.IsDir() {
+				available = append(available, f.Name())
+			}
+		}
+		log.Info().Strs("plugins", available).Msg("discovered connector plugins")
+	}
+
 	r := chi.NewRouter()
 	r.Use(middleware.RequestID)
 	r.Use(middleware.Recoverer)

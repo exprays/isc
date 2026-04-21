@@ -1,4 +1,6 @@
-.PHONY: dev dev-web dev-api db-start db-stop db-migrate lint test-go go-sync
+.PHONY: dev dev-web dev-api db-start db-stop db-migrate lint test-go sync connectors
+
+CONNECTORS = github stripe http slack pagerduty
 
 dev:
 	pnpm dev
@@ -35,3 +37,10 @@ install:
 
 sync:
 	go work sync
+
+connectors: $(CONNECTORS:%=build-connector-%)
+
+build-connector-%:
+	@echo Building connector-$*...
+	@if not exist "apps\connector-worker\plugins" mkdir "apps\connector-worker\plugins"
+	cd apps/connector-$* && go build -o ../connector-worker/plugins/connector-$* .
