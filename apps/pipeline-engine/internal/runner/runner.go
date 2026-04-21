@@ -28,6 +28,9 @@ func New(db *pgxpool.Pool, q *queue.Queue) *Runner {
 // Start begins the worker loop — blocking.
 func (r *Runner) Start(ctx context.Context) {
 	log.Info().Msg("pipeline runner started")
+	backoff := time.Second
+	maxBackoff := 30 * time.Second
+
 	for {
 		select {
 		case <-ctx.Done():
@@ -35,12 +38,29 @@ func (r *Runner) Start(ctx context.Context) {
 		default:
 			job, err := r.queue.Dequeue(ctx)
 			if err != nil {
+				// EOF / connection refused = Redis unavailable, back off
+				errStr := err.Error()
+				if errStr == "EOF" || errStr == "connect: connection refused" ||
+					errStr == "i/o timeout" || errStr == "connection reset by peer" {
+					log.Warn().
+						Dur("backoff", backoff).
+						Msg("redis unavailable, backing off")
+					time.Sleep(backoff)
+					if backoff < maxBackoff {
+						backoff *= 2
+					}
+					continue
+				}
+				// Unexpected error — log and brief sleep
 				log.Error().Err(err).Msg("dequeue error")
-				time.Sleep(1 * time.Second)
+				time.Sleep(time.Second)
 				continue
 			}
+			// Reset backoff on success
+			backoff = time.Second
+
 			if job == nil {
-				continue // timeout, loop again
+				continue // BRPop timeout, loop again
 			}
 			go r.process(ctx, *job)
 		}
