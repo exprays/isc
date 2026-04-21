@@ -9,7 +9,9 @@
     "db:migrate": "prisma migrate dev",
     "db:push": "prisma db push",
     "db:studio": "prisma studio",
-    "prisma": "prisma"
+    "prisma": "prisma",
+    "db:seed":   "ts-node prisma/seed.ts",
+    "db:deseed": "ts-node prisma/deseed.ts"
   },
   "exports": {
     ".": "./index.ts"
@@ -22,7 +24,8 @@
     "@isc/env": "workspace:*",
     "@types/node": "^25.6.0",
     "dotenv": "^16.4.7",
-    "prisma": "^7.7.0"
+    "prisma": "^7.7.0",
+    "ts-node": "^10.9.2"
   },
   "dependencies": {
     "@prisma/client": "^7.7.0"
