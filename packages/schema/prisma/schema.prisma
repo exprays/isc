@@ -133,6 +133,7 @@ model Pipeline {
   commits   PipelineCommit[]
   runs      PipelineRun[]
   shadows   ShadowRun[]
+  snapshots PipelineSnapshot[]
 }
 
 model PipelineCommit {
@@ -193,12 +194,26 @@ model UsageRecord {
 // ─── Labs & Audit ─────────────────────────────────────────────────────────────
 
 model LabSession {
-  id          String   @id @default(cuid())
-  name        String
-  snapshotUrl String
-  shareToken  String?  @unique
-  orgId       String
-  createdAt   DateTime @default(now())
+  id              String   @id @default(cuid())
+  name            String
+  snapshotUrl     String?
+  shareToken      String?  @unique
+  orgId           String
+  projectId       String
+  pipelineId      String?
+  forkedGraph     Json?           // copied pipeline graph at fork time
+  includeHistory  Boolean  @default(false)
+  status          String   @default("active") // "active" | "archived"
+  plan            Plan     @default(FREE)
+  createdAt       DateTime @default(now())
+
+  signals         LabSignal[]
+  assertions      SigilAssertion[]
+  chaos           ChaosProfile?
+  diffs           SessionDiff[]
+
+  @@index([orgId])
+  @@index([shareToken])
 }
 
 model AuditLog {
@@ -340,4 +355,115 @@ model ConnectorEvent {
   connector   Connector @relation(fields: [connectorId], references: [id])
 
   @@index([connectorId, createdAt(sort: Desc)])
+}
+
+// ─── Labs ─────────────────────────────────────────────────────────────────────
+
+model LabSignal {
+  id          String   @id
+  source      String
+  type        String
+  schemaV     String   @default("1.0.0")
+  payload     Json
+  traceId     String
+  parentId    String?
+  tags        String[]
+  emittedAt   DateTime
+  ingestedAt  DateTime @default(now())
+  sessionId   String
+  session     LabSession @relation(fields: [sessionId], references: [id])
+
+  @@index([sessionId, ingestedAt(sort: Desc)])
+  @@index([traceId])
+  @@index([parentId])
+}
+
+model CronJob {
+  id            String    @id @default(cuid())
+  name          String
+  pattern       String    // cron pattern e.g. "0 */6 * * *"
+  targetType    String    // "snapshot"
+  targetId      String    // pipelineId
+  projectId     String
+  orgId         String
+  enabled       Boolean   @default(true)
+  lastRunAt     DateTime?
+  nextRunAt     DateTime?
+  lastStatus    String?   // "success" | "failed"
+  createdAt     DateTime  @default(now())
+
+  @@index([projectId])
+  @@index([nextRunAt])
+  @@index([enabled])
+}
+
+model PipelineSnapshot {
+  id          String   @id @default(cuid())
+  pipelineId  String
+  projectId   String
+  orgId       String
+  range       String   // "24h" | "7d"
+  storageUrl  String   // GCP Cloud Storage URL
+  signalCount Int      @default(0)
+  sizeBytes   BigInt   @default(0)
+  createdAt   DateTime @default(now())
+  cronJobId   String?
+
+  pipeline    Pipeline @relation(fields: [pipelineId], references: [id])
+
+  @@index([pipelineId, createdAt(sort: Desc)])
+}
+
+model SigilAssertion {
+  id          String   @id @default(cuid())
+  name        String
+  sessionId   String
+  yaml        String   // SIGIL DSL content
+  enabled     Boolean  @default(true)
+  autoMode    Boolean  @default(false)
+  autoIntervalSec Int  @default(60)
+  lastRunAt   DateTime?
+  lastStatus  String?  // "pass" | "fail" | "error"
+  createdAt   DateTime @default(now())
+  results     SigilResult[]
+  session     LabSession @relation(fields: [sessionId], references: [id])
+
+  @@index([sessionId])
+}
+
+model SigilResult {
+  id          String   @id @default(cuid())
+  assertionId String
+  signalId    String
+  status      String   // "pass" | "fail" | "error"
+  message     String?
+  detail      Json?
+  ranAt       DateTime @default(now())
+  assertion   SigilAssertion @relation(fields: [assertionId], references: [id])
+
+  @@index([assertionId, ranAt(sort: Desc)])
+  @@index([signalId])
+}
+
+model ChaosProfile {
+  id          String   @id @default(cuid())
+  sessionId   String   @unique
+  dropRate    Float    @default(0)    // 0.0–1.0
+  delayMs     Int      @default(0)
+  corruptRate Float    @default(0)    // 0.0–1.0
+  enabled     Boolean  @default(false)
+  session     LabSession @relation(fields: [sessionId], references: [id])
+}
+
+model SessionDiff {
+  id           String   @id @default(cuid())
+  sessionId    String
+  baseVersion  Int
+  headVersion  Int
+  nodeDiffs    Json     // array of NodeDiff
+  signalDiffs  Json     // array of SignalOutputDiff
+  createdAt    DateTime @default(now())
+  session      LabSession @relation(fields: [sessionId], references: [id])
+
+  @@index([sessionId])
 }
