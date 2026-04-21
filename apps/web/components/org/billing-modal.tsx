@@ -1,11 +1,11 @@
 "use client";
 
 import { useState } from "react";
-import { Plan } from "@prisma/client";
+import { Plan } from "@isc/schema";
 
 interface BillingModalProps {
-  isOpen:    boolean;
-  onClose:   () => void;
+  isOpen: boolean;
+  onClose: () => void;
   currentPlan: Plan;
   onUpgrade: (plan: Plan) => void;
 }
@@ -24,11 +24,11 @@ export function BillingModal({ isOpen, onClose, currentPlan, onUpgrade }: Billin
       disabled: currentPlan === Plan.FREE,
     },
     {
-      name: Plan.PRO,
+      name: Plan.BUILDER,
       price: "$49",
       features: ["100,000 signals/day", "Unlimited pipelines", "30 day retention", "Priority support"],
-      button: "Upgrade to Pro",
-      disabled: currentPlan === Plan.PRO || currentPlan === Plan.SCALE || currentPlan === Plan.S1,
+      button: "Upgrade to BUILDER",
+      disabled: currentPlan === Plan.BUILDER || currentPlan === Plan.SCALE || currentPlan === Plan.S1,
       popular: true,
     },
     {
@@ -76,13 +76,12 @@ export function BillingModal({ isOpen, onClose, currentPlan, onUpgrade }: Billin
 
         <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
           {plans.map((plan) => (
-            <div 
-              key={plan.name} 
-              className={`relative flex flex-col p-6 rounded-xl border transition-all duration-300 ${
-                plan.popular 
-                  ? "border-indigo-500 bg-indigo-500/5 ring-1 ring-indigo-500" 
+            <div
+              key={plan.name}
+              className={`relative flex flex-col p-6 rounded-xl border transition-all duration-300 ${plan.popular
+                  ? "border-indigo-500 bg-indigo-500/5 ring-1 ring-indigo-500"
                   : "border-white/5 bg-white/5 hover:border-white/10"
-              }`}
+                }`}
             >
               {plan.popular && (
                 <div className="absolute -top-3 left-1/2 -translate-x-1/2 px-3 py-0.5 rounded-full bg-indigo-500 text-[10px] font-bold text-white uppercase tracking-wider">
@@ -102,16 +101,15 @@ export function BillingModal({ isOpen, onClose, currentPlan, onUpgrade }: Billin
                   </li>
                 ))}
               </ul>
-              <button 
+              <button
                 onClick={() => handleUpgrade(plan.name)}
                 disabled={plan.disabled || loading}
-                className={`w-full py-2.5 rounded-lg text-sm font-semibold transition-all ${
-                  plan.disabled 
-                    ? "bg-zinc-800 text-zinc-500 cursor-not-allowed" 
+                className={`w-full py-2.5 rounded-lg text-sm font-semibold transition-all ${plan.disabled
+                    ? "bg-zinc-800 text-zinc-500 cursor-not-allowed"
                     : plan.popular
                       ? "bg-indigo-500 text-white hover:bg-indigo-600 shadow-lg shadow-indigo-500/25"
                       : "bg-white text-black hover:bg-zinc-200"
-                }`}
+                  }`}
               >
                 {loading ? "Processing..." : plan.disabled ? "Current" : plan.button}
               </button>

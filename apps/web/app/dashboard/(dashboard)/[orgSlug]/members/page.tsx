@@ -1,6 +1,6 @@
 import prisma from "@/lib/prisma";
 import { notFound } from "next/navigation";
-import { Role } from "@prisma/client";
+import { Role } from "@isc/schema";
 
 export default async function MembersPage(props: {
   params: Promise<{ orgSlug: string }>;

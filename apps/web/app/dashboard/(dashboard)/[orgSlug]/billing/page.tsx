@@ -1,6 +1,6 @@
 import prisma from "@/lib/prisma";
 import { notFound } from "next/navigation";
-import { Plan } from "@prisma/client";
+import { Plan } from "@isc/schema";
 
 export default async function BillingPage(props: {
   params: Promise<{ orgSlug: string }>;
