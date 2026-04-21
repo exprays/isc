@@ -73,6 +73,8 @@ model Organization {
   members      Member[]
   projects     Project[]
   subscription Subscription?
+  s1Cluster    S1Cluster?
+  s1ApiKeys    S1ApiKey[]
 }
 
 model Member {
@@ -466,4 +468,136 @@ model SessionDiff {
   session      LabSession @relation(fields: [sessionId], references: [id])
 
   @@index([sessionId])
+}
+
+// ─── S1 Infrastructure ────────────────────────────────────────────────────────
+
+model S1Cluster {
+  id              String   @id @default(cuid())
+  orgId           String   @unique
+  status          S1Status @default(PROVISIONING)
+  gcpProjectId    String?
+  region          String   @default("us-central1")
+  cloudRunServices Json?   // map of service → URL
+  provisionLog    Json?    // streaming log entries
+  provisionedAt   DateTime?
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  org             Organization @relation(fields: [orgId], references: [id])
+  cmekKey         S1CmekKey?
+  piiRules        S1PiiRule[]
+  slaRecords      S1SlaRecord[]
+  auditChain      AuditChain?
+
+  @@index([status])
+}
+
+enum S1Status {
+  PROVISIONING
+  ACTIVE
+  DEGRADED
+  DEPROVISIONING
+  FAILED
+}
+
+model S1CmekKey {
+  id          String   @id @default(cuid())
+  clusterId   String   @unique
+  keyRingId   String
+  keyId       String
+  keyVersion  Int      @default(1)
+  rotatedAt   DateTime @default(now())
+  createdAt   DateTime @default(now())
+  cluster     S1Cluster @relation(fields: [clusterId], references: [id])
+}
+
+model S1PiiRule {
+  id          String   @id @default(cuid())
+  clusterId   String
+  field       String   // dot-path e.g. "payload.email"
+  action      String   // "redact" | "hash" | "drop"
+  pattern     String?  // optional regex to match value
+  enabled     Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  cluster     S1Cluster @relation(fields: [clusterId], references: [id])
+
+  @@index([clusterId])
+}
+
+model S1SlaRecord {
+  id            String   @id @default(cuid())
+  clusterId     String
+  metric        String   // "ingest_p99_ms"|"delivery_success_rate"|"uptime_pct"
+  value         Float
+  threshold     Float
+  breached      Boolean  @default(false)
+  measuredAt    DateTime @default(now())
+  cluster       S1Cluster @relation(fields: [clusterId], references: [id])
+
+  @@index([clusterId, measuredAt(sort: Desc)])
+  @@index([breached])
+}
+
+model AuditChain {
+  id          String   @id @default(cuid())
+  clusterId   String   @unique
+  lastHash    String
+  length      Int      @default(0)
+  verifiedAt  DateTime?
+  valid       Boolean  @default(true)
+  cluster     S1Cluster @relation(fields: [clusterId], references: [id])
+}
+
+// ─── S1 Billing ───────────────────────────────────────────────────────────────
+
+model S1UsageSnapshot {
+  id              String   @id @default(cuid())
+  orgId           String
+  period          String   // "2026-04"
+  signalsIngested BigInt   @default(0)
+  connectorsActive Int     @default(0)
+  pipelineRuns    BigInt   @default(0)
+  computedAmountPaise BigInt @default(0) // INR paise
+  razorpayInvoiceId String?
+  status          String   @default("pending") // "pending"|"invoiced"|"paid"
+  snapshotAt      DateTime @default(now())
+
+  @@unique([orgId, period])
+  @@index([orgId])
+  @@index([status])
+}
+
+model S1ApiKey {
+  id          String   @id @default(cuid())
+  orgId       String
+  name        String
+  keyHash     String   @unique
+  prefix      String   // first 8 chars for display
+  scopes      String[] // ["signals:read","pipelines:deploy","admin"]
+  lastUsedAt  DateTime?
+  expiresAt   DateTime?
+  createdAt   DateTime @default(now())
+  revokedAt   DateTime?
+
+  org         Organization @relation(fields: [orgId], references: [id])
+
+  @@index([orgId])
+  @@index([keyHash])
+}
+
+// ─── SLA Alerts ──────────────────────────────────────────────────────────────
+
+model SlaAlert {
+  id          String   @id @default(cuid())
+  clusterId   String
+  metric      String
+  value       Float
+  threshold   Float
+  channels    String[] // ["slack","pagerduty","email"]
+  sentAt      DateTime @default(now())
+  resolved    Boolean  @default(false)
+  resolvedAt  DateTime?
+
+  @@index([clusterId, sentAt(sort: Desc)])
 }
