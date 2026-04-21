@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { Sidebar } from "./sidebar";
 
 export default function DashboardLayout({ children }: { children: ReactNode }) {
     return (
@@ -13,11 +14,11 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
                 flexShrink: 0,
             }}>
                 <div style={{ padding: "0 1rem 1rem", borderBottom: "1px solid var(--isc-sage)", marginBottom: "0.5rem" }}>
-                    <span style={{ fontSize: "0.8rem", color: "var(--isc-dark-sage)", letterSpacing: "0.06em" }}>ISC</span>
+                    <span style={{ fontSize: "0.8rem", color: "var(--isc-dark-sage)", letterSpacing: "0.06em", fontWeight: "bold" }}>ISC</span>
                 </div>
-                {/* Nav links rendered per-org/project via URL — kept minimal for Phase 3 */}
+                <Sidebar />
             </nav>
-            <main style={{ flex: 1, overflow: "auto" }}>
+            <main style={{ flex: 1, overflow: "auto", padding: "2rem", background: "var(--isc-canvas)" }}>
                 {children}
             </main>
         </div>
