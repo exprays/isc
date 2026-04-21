@@ -47,6 +47,13 @@ enum SubStatus {
   PAUSED
 }
 
+enum DeliveryStatus {
+  PENDING
+  SUCCESS
+  FAILED
+  DEAD_LETTERED
+}
+
 // ─── Identity ─────────────────────────────────────────────────────────────────
 
 model Organization {
@@ -142,6 +149,13 @@ model Connector {
   lastChecked  DateTime?
   project      Project       @relation(fields: [projectId], references: [id])
   projectId    String
+
+  pluginBinary    String?          // path/name of gRPC plugin binary
+  jsonSchema      Json?            // dynamic config schema for UI
+  circuitState    String           @default("CLOSED") // CLOSED|OPEN|HALF_OPEN
+  deliveryAttempts DeliveryAttempt[]
+  deadLetterEvents DeadLetterEvent[]
+  connectorEvents  ConnectorEvent[]
 }
 
 // ─── Billing ──────────────────────────────────────────────────────────────────
@@ -215,4 +229,51 @@ model WsToken {
   createdAt DateTime @default(now())
 
   @@index([token])
+}
+
+model DeliveryAttempt {
+  id          String   @id @default(cuid())
+  connectorId String
+  signalId    String
+  status      DeliveryStatus @default(PENDING)
+  attempt     Int      @default(1)
+  error       String?
+  duration    Int?     // ms
+  createdAt   DateTime @default(now())
+  resolvedAt  DateTime?
+
+  connector   Connector @relation(fields: [connectorId], references: [id])
+
+  @@index([connectorId, createdAt(sort: Desc)])
+  @@index([signalId])
+  @@index([status])
+}
+
+model DeadLetterEvent {
+  id          String   @id @default(cuid())
+  connectorId String
+  signalId    String
+  payload     Json
+  reason      String
+  attempts    Int
+  createdAt   DateTime @default(now())
+  resolvedAt  DateTime?
+  resolved    Boolean  @default(false)
+
+  connector   Connector @relation(fields: [connectorId], references: [id])
+
+  @@index([connectorId])
+  @@index([resolved])
+}
+
+model ConnectorEvent {
+  id          String   @id @default(cuid())
+  connectorId String
+  kind        String   // "delivery.success", "delivery.failure", "health.change", "circuit.open"
+  meta        Json
+  createdAt   DateTime @default(now())
+
+  connector   Connector @relation(fields: [connectorId], references: [id])
+
+  @@index([connectorId, createdAt(sort: Desc)])
 }
