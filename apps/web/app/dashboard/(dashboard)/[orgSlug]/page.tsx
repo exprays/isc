@@ -32,7 +32,7 @@ export default async function OrgPage(props: {
   }
 
   if (organization.members.length === 0) {
-    return new Response("Forbidden", { status: 403 });
+    return <div>Forbidden - You do not have access to this organization.</div>;
   }
 
   const project = organization.projects[0];

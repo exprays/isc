@@ -75,6 +75,7 @@ model Organization {
   subscription Subscription?
   s1Cluster    S1Cluster?
   s1ApiKeys    S1ApiKey[]
+  invites      MemberInvite[]
 }
 
 model Member {
@@ -600,4 +601,53 @@ model SlaAlert {
   resolvedAt  DateTime?
 
   @@index([clusterId, sentAt(sort: Desc)])
+}
+
+model RateLimitRule {
+  id          String   @id @default(cuid())
+  endpoint    String   @unique // e.g. "POST /v1/signals"
+  maxRequests Int
+  windowSec   Int
+  burstMax    Int      @default(0)
+  enabled     Boolean  @default(true)
+  updatedAt   DateTime @updatedAt
+  createdAt   DateTime @default(now())
+}
+
+model MemberInvite {
+  id          String   @id @default(cuid())
+  orgId       String
+  email       String
+  role        Role     @default(VIEWER)
+  token       String   @unique @default(cuid())
+  expiresAt   DateTime
+  acceptedAt  DateTime?
+  createdAt   DateTime @default(now())
+
+  org         Organization @relation(fields: [orgId], references: [id])
+
+  @@index([orgId])
+  @@index([token])
+  @@index([email])
+}
+
+model TraceSpan {
+  id          String   @id @default(cuid())
+  traceId     String
+  spanId      String   @unique
+  parentSpanId String?
+  service     String
+  operation   String
+  startTime   DateTime
+  endTime     DateTime?
+  durationMs  Int?
+  status      String   @default("ok") // "ok"|"error"
+  attributes  Json?
+  orgId       String?
+  projectId   String?
+  createdAt   DateTime @default(now())
+
+  @@index([traceId])
+  @@index([orgId, createdAt(sort: Desc)])
+  @@index([projectId])
 }
