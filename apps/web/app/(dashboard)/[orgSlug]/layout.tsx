@@ -21,8 +21,8 @@ export default async function OrgLayout(props: {
     include: { org: true },
   });
 
-  const orgs = members.map((m: any) => m.org);
-  const currentOrg = orgs.find((o: any) => o.slug === orgSlug);
+  const orgs = members.map((m) => m.org);
+  const currentOrg = orgs.find((o) => o.slug === orgSlug);
 
   if (!currentOrg) {
     // If user is not part of this org, or it doesn't exist
@@ -41,11 +41,11 @@ export default async function OrgLayout(props: {
   });
 
   // If no projectId is provided in the URL, redirect to the first project
-  if (!projectId && projects.length > 0) {
+  if (!projectId && projects.length > 0 && projects[0]) {
     redirect(`/${orgSlug}/${projects[0].id}/signals`);
   }
 
-  const currentProject = projects.find((p: any) => p.id === projectId);
+  const currentProject = projects.find((p) => p.id === projectId);
 
   return (
     <DashboardShell

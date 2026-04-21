@@ -9,6 +9,9 @@
   --isc-alert: #FF4D1C;
   --font-display: var(--font-mono);
   --font-body: var(--font-inter);
+  
+  /* Enforce Light Mode */
+  color-scheme: light;
 }
 
 * {
@@ -41,4 +44,10 @@ label,
 .sidebar-item[aria-current="page"] {
   background: var(--isc-sage) !important;
   font-weight: 600;
+}
+
+.feature-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 12px 24px rgba(45, 74, 16, 0.08);
+  border-color: var(--isc-dark-sage) !important;
 }
