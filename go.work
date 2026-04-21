@@ -8,6 +8,8 @@ use (
 	./apps/connector-slack
 	./apps/connector-stripe
 	./apps/connector-worker
+	./apps/signal-ingest
+	./apps/websocket-hub
 	./packages/sdk-go
 	./proto/gen/go
 )

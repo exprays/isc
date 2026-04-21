@@ -1,5 +1,17 @@
-import { config } from "dotenv";
-config();
+// Only load .env files in local development and standard Node.js environments.
+// On Vercel, environment variables are injected directly into process.env.
+if (
+  typeof process !== "undefined" &&
+  process.env.NODE_ENV === "development" &&
+  process.env.NEXT_RUNTIME !== "edge"
+) {
+  try {
+    // Dynamic require prevents the bundler from including dotenv in Edge/Browser bundles
+    require("dotenv").config();
+  } catch {
+    // ignore
+  }
+}
 
 import { createEnv } from "@t3-oss/env-nextjs";
 import { z } from "zod";

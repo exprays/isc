@@ -1,4 +1,4 @@
-.PHONY: dev dev-web dev-api db-start db-stop db-migrate lint test
+.PHONY: dev dev-web dev-api db-start db-stop db-migrate lint test-go go-sync
 
 dev:
 	pnpm dev
@@ -32,3 +32,6 @@ test-go:
 
 install:
 	pnpm install
+
+sync:
+	go work sync
