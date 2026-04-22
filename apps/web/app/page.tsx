@@ -3,8 +3,10 @@
 import Link from "next/link";
 import { useState, useEffect } from "react";
 import { ReactFlow, Background, Handle, Position, Node, Edge, MarkerType } from 'reactflow';
-import { Activity, FileText, Filter, Database, Zap, GitCommit, Webhook, Workflow, ArrowRightToLine, ArrowRightFromLine } from 'lucide-react';
+import { Activity, FileText, Filter, Database, Zap, GitCommit, Webhook, Workflow, ArrowRightToLine, ArrowRightFromLine, ServerCrash, AlignEndHorizontal, Network, Braces } from 'lucide-react';
 import 'reactflow/dist/style.css';
+
+// React flow section for the unit section
 
 const initialNodes: Node[] = [
   // Right Stack
@@ -146,99 +148,175 @@ export default function LandingPage() {
           </div>
         </section>
 
-        {/* Problem & Shift Section */}
-        <section className="py-32 border-b border-[var(--isc-dark-sage)]/5 bg-white relative overflow-hidden">
-          <div className="absolute top-1/2 left-0 w-full h-px bg-gradient-to-r from-transparent via-[var(--isc-dark-sage)]/5 to-transparent pointer-events-none" />
+        {/* The Shift Section - Brutalist Bento Aesthetic */}
+        <section className="bg-[var(--isc-dark-sage)] font-display border-y border-[var(--isc-dark-sage)]">
+          {/* Top Row: Concept */}
+          <div className="bg-[var(--isc-canvas)] text-[var(--isc-dark-sage)] relative border-b border-[var(--isc-dark-sage)]">
+            <div className="absolute inset-0 grid grid-cols-4 pointer-events-none">
+              <div className="border-r border-[var(--isc-dark-sage)]/10" />
+              <div className="border-r border-[var(--isc-dark-sage)]/10" />
+              <div className="border-r border-[var(--isc-dark-sage)]/10" />
+              <div />
+            </div>
 
-          <div className="max-w-7xl mx-auto px-6">
-            <div className="grid md:grid-cols-2 gap-16 items-center">
-              <div className="relative">
-
-                <h2 className="font-display text-5xl md:text-7xl font-bold tracking-tighter text-[var(--isc-dark-sage)] leading-[0.85] mb-8 relative z-10">
-                  "SYSTEMS EMIT <br />
-                  <span className="text-[var(--isc-sage)]">EVENTS</span>, NOT <br />
-                  MEANING."
-                </h2>
-                <p className="text-xl text-[var(--isc-near-black)]/60 leading-relaxed max-w-lg">
-                  Observability is stuck in the past. Fragmented silos of data require human intuition to stitch together.
-                  <span className="text-[var(--isc-dark-sage)] font-semibold"> We're changing the primitive.</span>
-                </p>
-              </div>
-
-              <div className="space-y-6 relative">
-                {/* Comparison Card: The Past */}
-                <div className="group p-8 bg-[var(--isc-canvas)]/30 border border-[var(--isc-dark-sage)]/5 rounded-sm transition-all hover:bg-[var(--isc-canvas)]/50">
-                  <div className="flex justify-between items-start mb-6">
-                    <div className="flex items-center gap-2">
-                      <div className="w-2 h-2 bg-[var(--isc-alert)] rounded-full animate-pulse" />
-                      <span className="font-display text-[10px] uppercase tracking-widest font-bold text-[var(--isc-near-black)]/40">The Status Quo</span>
-                    </div>
-                    <span className="px-2 py-0.5 bg-[var(--isc-alert)]/10 text-[var(--isc-alert)] font-display text-[8px] uppercase tracking-widest font-bold">Fragmented</span>
+            <div className="max-w-[1600px] mx-auto">
+              <div className="grid grid-cols-1 md:grid-cols-4">
+                <div className="md:col-span-4 p-8 md:p-16">
+                  <div className="flex justify-between items-start mb-16 relative z-10">
+                    <div className="text-xs font-bold uppercase tracking-widest opacity-60">ISC CORE SHIFT</div>
+                    <div className="text-xs font-bold uppercase tracking-widest opacity-60">2026 - NOW</div>
                   </div>
-                  <h3 className="font-display text-2xl font-bold text-[var(--isc-near-black)] mb-3 opacity-60 line-through">Metrics & Logs</h3>
-                  <p className="text-sm text-[var(--isc-near-black)]/50 leading-relaxed">
-                    Disconnected data points with zero causal links. Expensive to store, painful to query, and silent when you need them most.
-                  </p>
-                </div>
 
-                {/* Connection Arrow */}
-                <div className="flex justify-center -my-3 relative z-20">
-                  <div className="w-8 h-8 bg-[var(--isc-sage)] rounded-full flex items-center justify-center shadow-lg border-2 border-white">
-                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
-                      <path d="M7 13l5 5 5-5M7 6l5 5 5-5" />
-                    </svg>
+                  <div className="grid md:grid-cols-12 gap-8 items-end relative z-10">
+                    <div className="md:col-span-3">
+                      <p className="font-bold text-xl leading-tight">Where Signals <br /> Drive Impact</p>
+                    </div>
+                    <div className="md:col-span-9 overflow-hidden">
+                      <h2 className="text-[14vw] md:text-[8rem] lg:text-[10rem] font-bold tracking-tighter leading-[0.8] uppercase whitespace-nowrap">
+                        THE SIGNAL <br /> <span className="relative inline-block">CONCEPT<div className="absolute top-1/2 left-[-5%] right-[-5%] h-[4px] md:h-[8px] bg-[var(--isc-dark-sage)] -translate-y-1/2"></div></span>
+                      </h2>
+                    </div>
                   </div>
                 </div>
 
-                {/* Comparison Card: The Future */}
-                <div className="group p-10 bg-[var(--isc-dark-sage)] text-[var(--isc-canvas)] border border-white/5 rounded-sm shadow-[0_32px_64px_-12px_rgba(45,74,16,0.3)] hover:scale-[1.02] transition-all relative overflow-hidden">
-                  <div className="absolute top-0 right-0 w-32 h-32 bg-[var(--isc-sage)]/10 blur-3xl rounded-full" />
-
-                  <div className="flex justify-between items-start mb-6 relative z-10">
-                    <div className="flex items-center gap-2">
-                      <div className="w-2 h-2 bg-[var(--isc-sage)] rounded-full" />
-                      <span className="font-display text-[10px] uppercase tracking-widest font-bold text-[var(--isc-sage)]">The ISC Standard</span>
+                {/* Sub items inside the neon box */}
+                <div className="md:col-span-4 grid grid-cols-1 md:grid-cols-3 border-t border-[var(--isc-dark-sage)]/20 relative z-10">
+                  <div className="p-8 md:p-12 border-b md:border-b-0 md:border-r border-[var(--isc-dark-sage)]/20">
+                    <div className="w-12 h-12 rounded-full border border-[var(--isc-dark-sage)] flex items-center justify-center mb-8">
+                      <ServerCrash className="w-5 h-5" />
                     </div>
-                    <span className="px-2 py-0.5 bg-[var(--isc-sage)]/20 text-[var(--isc-sage)] font-display text-[8px] uppercase tracking-widest font-bold">Actionable</span>
+                    <p className="font-medium text-lg md:text-xl leading-snug">We prioritize identifying the chaos of untyped logs and unlinked metrics.</p>
                   </div>
-                  <h3 className="font-display text-3xl font-bold text-white mb-4">Integrated Signals</h3>
-                  <p className="text-lg text-[var(--isc-canvas)]/60 leading-relaxed">
-                    Structured, causal, and actionable. Every signal carries its lineage and intent, turning infrastructure noise into platform intelligence.
-                  </p>
-
-                  <div className="mt-8 pt-8 border-t border-white/10 flex gap-4">
-                    {["Structured", "Causal", "Actionable"].map((tag) => (
-                      <span key={tag} className="font-display text-[9px] uppercase tracking-[0.2em] font-bold text-[var(--isc-sage)]/60">
-                        // {tag}
-                      </span>
-                    ))}
+                  <div className="p-8 md:p-12 border-b md:border-b-0 md:border-r border-[var(--isc-dark-sage)]/20">
+                    <div className="w-12 h-12 rounded-full border border-[var(--isc-dark-sage)] flex items-center justify-center mb-8">
+                      <Braces className="w-5 h-5" />
+                    </div>
+                    <p className="font-medium text-lg md:text-xl leading-snug">We define explicit signal schemas validated securely at the edge.</p>
+                  </div>
+                  <div className="p-8 md:p-12">
+                    <div className="w-12 h-12 rounded-full bg-[var(--isc-dark-sage)] flex items-center justify-center mb-8 text-[var(--isc-canvas)]">
+                      <Workflow className="w-5 h-5" />
+                    </div>
+                    <p className="font-medium text-lg md:text-xl leading-snug">We route and automatically act on causal intelligence instantly.</p>
                   </div>
                 </div>
               </div>
             </div>
           </div>
-        </section>
 
-        {/* The SIGIL Section */}
-        <section className="py-32 bg-[var(--isc-dark-sage)] text-[var(--isc-canvas)] relative overflow-hidden">
+          {/* Bottom Row: Potential */}
+          <div className="max-w-[1600px] mx-auto bg-[var(--isc-dark-sage)]">
+            <div className="grid grid-cols-1 md:grid-cols-12">
 
-          <div className="absolute top-0 right-0 w-1/2 h-full opacity-5 pointer-events-none font-display text-[15rem] leading-none select-none break-all -rotate-12 translate-x-24">
-            SIGIL_ENGINE_CORE_ASSERT_VALIDATE_FLOW
-          </div>
+              {/* Left Dark Block */}
+              <div className="md:col-span-5 p-12 md:p-16 border-b md:border-b-0 md:border-r border-[var(--isc-canvas)]/10 relative overflow-hidden text-[var(--isc-sage)] flex flex-col justify-between min-h-[500px]">
+                {/* Decorative squares pattern */}
+                <div className="absolute top-0 right-0 w-64 h-64 opacity-[0.03] flex flex-wrap pointer-events-none">
+                  {[...Array(16)].map((_, i) => (
+                    <div key={i} className={`w-16 h-16 ${i % 3 === 0 ? 'bg-[var(--isc-sage)]' : 'bg-transparent'}`} />
+                  ))}
+                </div>
 
-          <div className="max-w-7xl mx-auto px-6 grid md:grid-cols-2 gap-16 items-center">
-            <div className="order-2 md:order-1">
-              <div className="bg-black/40 backdrop-blur-xl border border-white/10 rounded-lg p-1 overflow-hidden shadow-2xl">
-                <div className="bg-black/20 px-4 py-2 border-b border-white/5 flex items-center justify-between">
-                  <span className="font-display text-[10px] uppercase tracking-widest text-white/40">sigil_assertion.yaml</span>
-                  <div className="flex gap-1.5">
-                    <div className="w-2 h-2 rounded-full bg-white/10" />
-                    <div className="w-2 h-2 rounded-full bg-white/10" />
-                    <div className="w-2 h-2 rounded-full bg-white/10" />
+                <div className="flex justify-between items-start mb-16 relative z-10">
+                  <div className="font-medium text-[var(--isc-canvas)]/50 text-sm">
+                    Presented by <br /> ISC Infrastructure
+                  </div>
+                  <ArrowRightToLine className="w-8 h-8 opacity-50" />
+                </div>
+
+                <h3 className="text-[3.5rem] md:text-[5rem] font-bold tracking-tighter leading-[0.9] uppercase relative z-10 text-[var(--isc-canvas)]">
+                  YOUR <br /> <span className="text-[var(--isc-sage)]">PERFORMANCE</span> <br /> WITH US
+                </h3>
+
+                <div className="mt-12 flex justify-between items-end text-sm text-[var(--isc-canvas)]/50 relative z-10">
+                  <div>
+                    Contact<br />
+                    <span className="text-[var(--isc-canvas)]">API / Webhooks</span>
+                  </div>
+                  <div className="text-right">
+                    Latency<br />
+                    <span className="text-[var(--isc-canvas)]">Edge-optimized</span>
                   </div>
                 </div>
-                <pre className="p-6 font-display text-xs md:text-sm leading-relaxed overflow-x-auto text-[var(--isc-sage)]">
-                  <code>{`version: sigil/v1
+              </div>
+
+              {/* Right Chart Block */}
+              <div className="md:col-span-7 bg-[var(--isc-canvas)] relative p-12 md:p-16 overflow-hidden flex flex-col justify-between min-h-[500px]">
+                <div
+                  className="absolute bottom-0 left-0 right-0 h-[300px] pointer-events-none"
+                  style={{ WebkitMaskImage: 'linear-gradient(to right, transparent 0%, black 15%, black 85%, transparent 100%)', maskImage: 'linear-gradient(to right, transparent 0%, black 15%, black 85%, transparent 100%)' }}
+                >
+                  {/* Faux area chart */}
+                  <svg viewBox="0 0 1000 300" preserveAspectRatio="xMidYMax slice" className="w-full h-full text-[var(--isc-sage)]">
+                    <defs>
+                      <linearGradient id="chart-gradient" x1="0" y1="0" x2="0" y2="1">
+                        <stop offset="0%" stopColor="currentColor" stopOpacity="0.4" />
+                        <stop offset="100%" stopColor="currentColor" stopOpacity="0.0" />
+                      </linearGradient>
+                    </defs>
+                    <path d="M-100,300 L-100,240 L200,180 L400,270 L600,60 L800,210 L1100,30 L1100,300 Z" fill="url(#chart-gradient)" />
+                    <path d="M-100,240 L200,180 L400,270 L600,60 L800,210 L1100,30" fill="none" stroke="var(--isc-sage)" strokeWidth="3" />
+                    {/* Lines down */}
+                    <path d="M200,180 L200,300 M400,270 L400,300 M600,60 L600,300 M800,210 L800,300" fill="none" stroke="var(--isc-dark-sage)" strokeWidth="1" strokeDasharray="5,5" className="opacity-20" />
+                    {/* Points */}
+                    <circle cx="200" cy="180" r="8" fill="var(--isc-dark-sage)" />
+                    <circle cx="400" cy="270" r="8" fill="var(--isc-dark-sage)" />
+
+                    {/* Highlight Point */}
+                    <circle cx="600" cy="60" r="24" fill="none" stroke="var(--isc-sage)" strokeWidth="2" className="opacity-50" />
+                    <circle cx="600" cy="60" r="16" fill="none" stroke="var(--isc-sage)" strokeWidth="3" />
+                    <circle cx="600" cy="60" r="8" fill="var(--isc-dark-sage)" />
+
+                    <circle cx="800" cy="210" r="8" fill="var(--isc-dark-sage)" />
+                  </svg>
+                </div>
+
+                <div className="relative z-10 flex flex-col md:flex-row justify-between items-start gap-8">
+                  <div className="max-w-xs">
+                    <h4 className="text-2xl font-bold tracking-tight mb-3 text-[var(--isc-dark-sage)] leading-tight">
+                      We dive deep into system events and causal traces to craft instant actions.
+                    </h4>
+                    <div className="flex items-center gap-2 mt-4 text-sm font-bold text-[var(--isc-dark-sage)]">
+                      <div className="w-3 h-3 rounded-full bg-[var(--isc-sage)]" />
+                      Sub-millisecond
+                    </div>
+                  </div>
+
+                  <div className="text-[6rem] md:text-[8rem] font-bold tracking-tighter leading-none text-[var(--isc-dark-sage)] whitespace-nowrap">
+                    0.4<span className="text-[2rem] md:text-[3rem] align-top text-[var(--isc-sage)] stroke-black" style={{ "WebkitTextStroke": "2px var(--isc-dark-sage)" }}>ms</span>
+                  </div>
+                </div>
+              </div>
+
+            </div>
+          </div>
+        </section>
+
+        {/* The SIGIL Section - Brutalist Aesthetic */}
+        <section className="bg-[var(--isc-dark-sage)] font-display border-b border-[var(--isc-sage)]/20">
+          <div className="max-w-[1600px] mx-auto">
+            <div className="grid grid-cols-1 md:grid-cols-12">
+
+              {/* Left Code Block */}
+              <div className="md:col-span-5 p-12 md:p-16 border-b md:border-b-0 md:border-r border-[var(--isc-canvas)]/10 relative overflow-hidden bg-[var(--isc-dark-sage)] flex flex-col justify-center min-h-[500px]">
+                <div className="absolute inset-0 grid grid-cols-4 pointer-events-none opacity-[0.03]">
+                  <div className="border-r border-[var(--isc-canvas)]" />
+                  <div className="border-r border-[var(--isc-canvas)]" />
+                  <div className="border-r border-[var(--isc-canvas)]" />
+                  <div />
+                </div>
+
+                <div className="font-bold uppercase tracking-widest text-[var(--isc-sage)]/50 mb-12 relative z-10">
+                  // THE SIGIL ENGINE
+                </div>
+
+                <div className="border border-[var(--isc-sage)]/30 bg-[var(--isc-near-black)]/50 p-8 relative z-10 backdrop-blur-sm">
+                  <div className="border-b border-[var(--isc-sage)]/20 pb-4 mb-6 flex justify-between items-center">
+                    <span className="text-[var(--isc-sage)] font-bold tracking-widest uppercase text-xs">sigil_assertion.yaml</span>
+                    <div className="w-3 h-3 bg-[var(--isc-sage)]" />
+                  </div>
+                  <pre className="font-mono text-sm leading-relaxed text-[var(--isc-sage)]/90 overflow-x-auto">
+                    <code>{`version: sigil/v1
 name: payment-integrity
 assertions:
   - id: check_stripe_amount
@@ -250,36 +328,47 @@ assertions:
         op: gt
         value: 0
     on_fail: alert(high_pri)`}</code>
-                </pre>
+                  </pre>
+                </div>
               </div>
-            </div>
 
-            <div className="order-1 md:order-2">
-              <div className="font-display text-xs uppercase tracking-[0.3em] font-bold text-[var(--isc-sage)] mb-4">
-                01 // THE_SIGIL_ENGINE
+              {/* Right Typography Block */}
+              <div className="md:col-span-7 bg-[var(--isc-canvas)] text-[var(--isc-dark-sage)] p-12 md:p-16 relative overflow-hidden flex flex-col justify-center min-h-[500px]">
+
+                <div className="absolute top-0 right-0 p-8 opacity-10">
+                  <FileText className="w-24 h-24 text-[var(--isc-dark-sage)]" />
+                </div>
+
+                <h2 className="text-[12vw] md:text-[6rem] lg:text-[7.5rem] font-bold tracking-tighter leading-[0.85] uppercase mb-12 relative z-10 whitespace-nowrap">
+                  CODE LESS. <br />
+                  <span className="relative inline-block">
+                    ASSERT
+                    <div className="absolute top-1/2 left-[-5%] right-[-5%] h-[4px] md:h-[8px] bg-[var(--isc-dark-sage)] -translate-y-1/2"></div>
+                  </span> <br />
+                  MORE.
+                </h2>
+
+                <p className="text-xl md:text-2xl font-medium max-w-lg mb-16 text-[var(--isc-dark-sage)]/80 leading-tight relative z-10">
+                  SIGIL is our YAML-based CEL writer. Define complex processing logic, validation rules, and routing conditions without writing procedural code.
+                </p>
+
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-8 border-t border-[var(--isc-dark-sage)]/20 pt-8 relative z-10">
+                  <div>
+                    <div className="w-4 h-4 bg-[var(--isc-dark-sage)] mb-4" />
+                    <p className="font-bold text-sm uppercase tracking-wide">CEL-powered logic</p>
+                  </div>
+                  <div>
+                    <div className="w-4 h-4 bg-[var(--isc-dark-sage)] mb-4" />
+                    <p className="font-bold text-sm uppercase tracking-wide">Real-time validation</p>
+                  </div>
+                  <div>
+                    <div className="w-4 h-4 bg-[var(--isc-dark-sage)] mb-4" />
+                    <p className="font-bold text-sm uppercase tracking-wide">Immutable config</p>
+                  </div>
+                </div>
+
               </div>
-              <h2 className="text-4xl md:text-5xl font-display font-bold leading-tight mb-6">
-                CODE_LESS. <br />
-                ASSERT_MORE.
-              </h2>
-              <p className="text-xl text-[var(--isc-canvas)]/60 leading-relaxed mb-8">
-                SIGIL is our YAML-based CEL writer. Define complex processing logic,
-                validation rules, and routing conditions without writing a single line of procedural code.
-              </p>
-              <ul className="space-y-4">
-                <li className="flex items-start gap-4">
-                  <div className="mt-1.5 w-1.5 h-1.5 rounded-full bg-[var(--isc-sage)]" />
-                  <span className="text-sm">CEL-powered expression engine for sub-millisecond evaluation.</span>
-                </li>
-                <li className="flex items-start gap-4">
-                  <div className="mt-1.5 w-1.5 h-1.5 rounded-full bg-[var(--isc-sage)]" />
-                  <span className="text-sm">Real-time drift detection and schema validation.</span>
-                </li>
-                <li className="flex items-start gap-4">
-                  <div className="mt-1.5 w-1.5 h-1.5 rounded-full bg-[var(--isc-sage)]" />
-                  <span className="text-sm">Immutable versioning for sensitive production flows.</span>
-                </li>
-              </ul>
+
             </div>
           </div>
         </section>
@@ -332,55 +421,256 @@ assertions:
           </div>
         </section>
 
-        {/* Product Grid */}
+        {/* Products Bento Grid */}
+        <section className="bg-[var(--isc-dark-sage)] font-display">
+          {/* Section Header - Brutalist Style */}
+          <div className="bg-[var(--isc-canvas)] text-[var(--isc-dark-sage)] border-y border-[var(--isc-dark-sage)]">
+            <div className="max-w-[1600px] mx-auto px-6 py-24">
+              <div className="flex justify-between items-start mb-16 opacity-60">
+                <div className="text-xs font-bold uppercase tracking-widest">04 // THE_PLATFORM</div>
+                <div className="text-xs font-bold uppercase tracking-widest">ARCHITECTURE_CORE</div>
+              </div>
+              <h2 className="text-[10vw] md:text-[8rem] font-bold tracking-tighter leading-[0.8] uppercase mb-8">
+                EVERYTHING <br /> YOU NEED
+              </h2>
+            </div>
+          </div>
 
-        <section className="py-32 max-w-7xl mx-auto px-6">
-          <div className="grid md:grid-cols-3 gap-8">
-            <ProductCard
-              num="01"
-              title="SIGNALS"
-              subtitle="Ingestion_&_Stream"
-              desc="Universal capture with live shape inference. See your system breathe in real-time."
-              features={["Virtualized Stream", "Causal Tracing", "D3 Lineage"]}
-            />
-            <ProductCard
-              num="02"
-              title="INTEGRATION"
-              subtitle="Connectivity_Fabric"
-              desc="Two-way connectors for Stripe, GitHub, Slack, and more. With adaptive retry intelligence."
-              features={["At-least-once", "Health Mapping", "Credential Vault"]}
-            />
-            <ProductCard
-              num="03"
-              title="UNITS"
-              subtitle="Processing_Primitives"
-              desc="Visual DAG builder for complex signal pipelines. Drag, drop, and deploy."
-              features={["Visual Flow Canvas", "Logic Units", "One-click Deploy"]}
-            />
+          <div className="max-w-[1600px] mx-auto grid grid-cols-1 md:grid-cols-3 gap-[2px] bg-[var(--isc-dark-sage)]/20 border-b border-[var(--isc-dark-sage)]">
+
+            {/* SIGNALS - 2x1 */}
+            <div className="md:col-span-2 bg-[var(--isc-canvas)] p-12 min-h-[480px] relative overflow-hidden flex flex-col justify-end group">
+              <SignalsBackground />
+              <div className="relative z-10 max-w-md">
+                <div className="w-12 h-12 bg-[var(--isc-dark-sage)] flex items-center justify-center mb-8 text-[var(--isc-sage)]">
+                  <Activity size={24} />
+                </div>
+                <div className="text-[10px] font-bold uppercase tracking-[0.2em] opacity-40 mb-3">PILLAR_01 // INGESTION</div>
+                <h3 className="font-bold text-4xl text-[var(--isc-dark-sage)] mb-6 tracking-tighter uppercase">Signals</h3>
+                <p className="text-[var(--isc-near-black)]/60 text-lg leading-snug font-medium">
+                  Universal capture with live shape inference. Everything is parsed, typed, and instantly legible at the edge.
+                </p>
+              </div>
+            </div>
+
+            {/* INTEGRATIONS - 1x2 */}
+            <div className="md:row-span-2 bg-[var(--isc-canvas)] p-12 min-h-[480px] relative overflow-hidden flex flex-col justify-end group border-l border-[var(--isc-dark-sage)]/20">
+              <IntegrationsBackground />
+              <div className="relative z-10">
+                <div className="w-12 h-12 bg-[var(--isc-dark-sage)] flex items-center justify-center mb-8 text-[var(--isc-sage)]">
+                  <Network size={24} />
+                </div>
+                <div className="text-[10px] font-bold uppercase tracking-[0.2em] opacity-40 mb-3">PILLAR_02 // CONNECTIVITY</div>
+                <h3 className="font-bold text-4xl text-[var(--isc-dark-sage)] mb-6 tracking-tighter uppercase">Integrations</h3>
+                <p className="text-[var(--isc-near-black)]/60 text-lg leading-snug font-medium">
+                  Connect to Stripe, GitHub, Slack, AWS and 100+ others instantly. Bi-directional sync for full causal loops.
+                </p>
+              </div>
+            </div>
+
+            {/* UNITS - 1x1 */}
+            <div className="bg-[var(--isc-canvas)] p-12 min-h-[480px] relative overflow-hidden flex flex-col justify-end group border-t border-[var(--isc-dark-sage)]/20">
+              <UnitsBackground />
+              <div className="relative z-10">
+                <div className="w-12 h-12 bg-[var(--isc-dark-sage)] flex items-center justify-center mb-8 text-[var(--isc-sage)]">
+                  <Workflow size={24} />
+                </div>
+                <div className="text-[10px] font-bold uppercase tracking-[0.2em] opacity-40 mb-3">PILLAR_03 // PIPELINES</div>
+                <h3 className="font-bold text-4xl text-[var(--isc-dark-sage)] mb-6 tracking-tighter uppercase">Units</h3>
+                <p className="text-[var(--isc-near-black)]/60 text-lg leading-snug font-medium">
+                  DAG pipelines at the edge. Visual builder for complex transformation logic.
+                </p>
+              </div>
+            </div>
+
+            {/* LABS - 1x1 */}
+            <div className="bg-[var(--isc-canvas)] p-12 min-h-[480px] relative overflow-hidden flex flex-col justify-end group border-t border-l border-[var(--isc-dark-sage)]/20">
+              <LabsBackground />
+              <div className="relative z-10">
+                <div className="w-12 h-12 bg-[var(--isc-dark-sage)] flex items-center justify-center mb-8 text-[var(--isc-sage)]">
+                  <Filter size={24} />
+                </div>
+                <div className="text-[10px] font-bold uppercase tracking-[0.2em] opacity-40 mb-3">PILLAR_04 // ANALYSIS</div>
+                <h3 className="font-bold text-4xl text-[var(--isc-dark-sage)] mb-6 tracking-tighter uppercase">Labs</h3>
+                <p className="text-[var(--isc-near-black)]/60 text-lg leading-snug font-medium">
+                  Fork and replay causality. Debug complex distributed traces in a safe, isolated environment.
+                </p>
+              </div>
+            </div>
+
+            {/* S1 - Full Width */}
+            <div className="md:col-span-3 bg-[var(--isc-dark-sage)] text-[var(--isc-canvas)] p-16 md:p-24 relative overflow-hidden group">
+              <S1Background />
+              <div className="relative z-10 max-w-4xl">
+                <div className="w-16 h-16 bg-[var(--isc-sage)] flex items-center justify-center mb-12 text-[var(--isc-dark-sage)] shadow-[0_0_40px_rgba(183,230,119,0.3)]">
+                  <Database size={32} />
+                </div>
+                <div className="text-[10px] font-bold uppercase tracking-[0.4em] text-[var(--isc-sage)] mb-6">PILLAR_05 // ENTERPRISE_INFRASTRUCTURE</div>
+                <h3 className="font-bold text-5xl md:text-7xl mb-8 tracking-tighter uppercase">S1 Enterprise</h3>
+                <p className="text-[var(--isc-canvas)]/60 text-xl md:text-2xl leading-tight mb-12 max-w-2xl">
+                  The ultimate compliance tier. Bring your own cloud, strict PII governance, and immutable audit trails for mission-critical infrastructure.
+                </p>
+                <div className="flex flex-wrap gap-4">
+                  {['99.99% SLA', 'SOC2 TYPE II', 'BYOC_SUPPORT', 'COMPLIANCE_VAULT'].map((tag) => (
+                    <div key={tag} className="px-6 py-2 bg-[var(--isc-sage)]/10 border border-[var(--isc-sage)]/30 text-[10px] font-bold tracking-[0.2em] text-[var(--isc-sage)] uppercase">
+                      {tag}
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </div>
+
           </div>
         </section>
 
-        {/* Lab Section CTA */}
-        <section className="px-6 pb-32">
-          <div className="max-w-7xl mx-auto bg-white border border-[var(--isc-dark-sage)]/10 rounded-2xl p-12 md:p-24 relative overflow-hidden">
-            <div className="absolute top-0 right-0 w-96 h-96 bg-[var(--isc-sage)]/10 blur-[120px] -translate-y-1/2 translate-x-1/2" />
+        {/* How it Works / Lifecycle Section */}
+        <section className="bg-[var(--isc-dark-sage)] py-32 border-t border-[var(--isc-sage)]/20 relative overflow-hidden">
+          {/* Blueprint Grid Overlay */}
+          <div className="absolute inset-0 opacity-[0.03] pointer-events-none">
+            <svg width="100%" height="100%" xmlns="http://www.w3.org/2000/svg">
+              <defs>
+                <pattern id="blueprint" width="100" height="100" patternUnits="userSpaceOnUse">
+                  <path d="M 100 0 L 0 0 0 100" fill="none" stroke="var(--isc-sage)" strokeWidth="1" />
+                  <circle cx="0" cy="0" r="2" fill="var(--isc-sage)" />
+                </pattern>
+              </defs>
+              <rect width="100%" height="100%" fill="url(#blueprint)" />
+            </svg>
+          </div>
 
-            <div className="relative z-10 max-w-2xl">
-              <div className="font-display text-xs uppercase tracking-[0.3em] font-bold text-[var(--isc-dark-sage)] mb-6 opacity-40">
-                LABS // THE_TIME_MACHINE
+          <div className="max-w-[1600px] mx-auto px-6 relative z-10">
+            <div className="flex justify-between items-start mb-24 font-display text-[var(--isc-sage)]">
+              <div className="text-xs font-bold uppercase tracking-widest opacity-60">03 // SYSTEM_LIFECYCLE</div>
+              <div className="text-xs font-bold uppercase tracking-widest opacity-60">ISC_INTERNAL_OPS_v2.1</div>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-12 gap-6">
+              {/* Slide 1: Ingest - Bright Sage */}
+              <div className="md:col-span-4 bg-[var(--isc-sage)] p-12 min-h-[480px] flex flex-col justify-between group shadow-2xl">
+                <div>
+                  <div className="font-display font-black text-7xl text-[var(--isc-dark-sage)]/20 mb-8">01</div>
+                  <h3 className="text-4xl md:text-5xl font-display font-black text-[var(--isc-dark-sage)] uppercase tracking-tighter leading-[0.85] mb-8">
+                    UNIVERSAL <br /> CAPTURE_
+                  </h3>
+                  <p className="text-[var(--isc-dark-sage)]/80 font-medium text-xl leading-tight">
+                    Signals enter via Go-powered API. <br /> 
+                    <span className="opacity-60">Schema inference identifies shape and origin instantly.</span>
+                  </p>
+                </div>
+                <div className="flex items-center gap-6">
+                  <div className="w-14 h-14 bg-[var(--isc-dark-sage)] rounded-sm flex items-center justify-center text-[var(--isc-sage)] shadow-xl group-hover:rotate-12 transition-transform duration-500">
+                    <Webhook size={28} />
+                  </div>
+                  <div>
+                    <div className="text-[10px] font-bold font-display uppercase tracking-widest text-[var(--isc-dark-sage)] opacity-40 mb-1">INGEST_CAPACITY</div>
+                    <div className="text-lg font-display font-black text-[var(--isc-dark-sage)] tracking-tighter">10,000 REQ/MIN</div>
+                  </div>
+                </div>
               </div>
-              <h2 className="text-5xl md:text-6xl font-display font-bold text-[var(--isc-dark-sage)] leading-[0.9] mb-8">
-                REPLAY CAUSALITY. <br />
-                FIX THE FUTURE.
-              </h2>
-              <p className="text-xl text-[var(--isc-near-black)]/60 leading-relaxed mb-12">
-                Fork your production traffic into isolated Lab sessions.
-                Replay signals through different pipeline versions and visualize the impact before it hits users.
-              </p>
-              <Link href="/labs" className="inline-flex items-center gap-4 bg-[var(--isc-dark-sage)] text-[var(--isc-sage)] font-display text-xs uppercase tracking-widest font-bold px-8 py-4 rounded-sm hover:-translate-y-1 transition-all group">
-                Enter_Sandbox_Mode
-                <span className="group-hover:translate-x-1 transition-transform">→</span>
-              </Link>
+
+              {/* Slide 2: Process - Dark Sage with Visual */}
+              <div className="md:col-span-8 bg-[#1a2e0a] p-12 min-h-[480px] relative overflow-hidden flex flex-col justify-between group shadow-2xl border border-[var(--isc-sage)]/10">
+                {/* Faux Data Visual (Ref inspired) */}
+                <div className="absolute top-0 right-0 w-1/2 h-full opacity-10 pointer-events-none">
+                  <svg viewBox="0 0 400 400" className="w-full h-full text-[var(--isc-sage)]">
+                    <circle cx="250" cy="200" r="150" fill="none" stroke="currentColor" strokeWidth="0.5" strokeDasharray="10 10" className="animate-[spin_60s_linear_infinite]" />
+                    <circle cx="250" cy="200" r="100" fill="none" stroke="currentColor" strokeWidth="0.5" strokeDasharray="5 5" className="animate-[spin_40s_linear_infinite_reverse]" />
+                    <path d="M 100 200 Q 250 50 400 200" fill="none" stroke="currentColor" strokeWidth="1" />
+                    <circle cx="100" cy="200" r="4" fill="currentColor" />
+                    <circle cx="250" cy="125" r="8" fill="currentColor" className="animate-pulse" />
+                  </svg>
+                </div>
+
+                <div>
+                  <div className="font-display font-black text-7xl text-[var(--isc-sage)]/10 mb-8">02</div>
+                  <h3 className="text-5xl md:text-7xl font-display font-black text-[var(--isc-sage)] uppercase tracking-tighter leading-[0.8] mb-8">
+                    RESOLVE <br /> CAUSALITY <br /> AT SCALE
+                  </h3>
+                </div>
+                
+                <div className="grid grid-cols-2 md:grid-cols-3 gap-12 relative z-10">
+                  <div>
+                    <div className="text-4xl font-display font-black text-[var(--isc-canvas)] mb-2 tracking-tighter">0.8ms</div>
+                    <div className="text-[10px] font-bold text-[var(--isc-sage)] uppercase tracking-[0.2em] opacity-60">Latency_P99</div>
+                  </div>
+                  <div>
+                    <div className="text-4xl font-display font-black text-[var(--isc-canvas)] mb-2 tracking-tighter">100%</div>
+                    <div className="text-[10px] font-bold text-[var(--isc-sage)] uppercase tracking-[0.2em] opacity-60">Trace_Integrity</div>
+                  </div>
+                  <div className="hidden md:block">
+                    <div className="text-4xl font-display font-black text-[var(--isc-canvas)] mb-2 tracking-tighter">CEL_V2</div>
+                    <div className="text-[10px] font-bold text-[var(--isc-sage)] uppercase tracking-[0.2em] opacity-60">Rule_Engine</div>
+                  </div>
+                </div>
+              </div>
+
+              {/* Slide 3: Dispatch - Canvas/Light */}
+              <div className="md:col-span-5 bg-[var(--isc-canvas)] p-12 min-h-[480px] flex flex-col justify-between group border border-[var(--isc-dark-sage)]/10 shadow-2xl relative overflow-hidden">
+                <div className="absolute -right-16 -top-16 w-64 h-64 bg-[var(--isc-sage)]/5 rounded-full blur-3xl group-hover:bg-[var(--isc-sage)]/10 transition-colors" />
+                
+                <div>
+                  <div className="font-display font-black text-7xl text-[var(--isc-dark-sage)]/10 mb-8">03</div>
+                  <h3 className="text-4xl md:text-5xl font-display font-black text-[var(--isc-dark-sage)] uppercase tracking-tighter leading-[0.85] mb-8">
+                    ACTIONABLE <br /> DISPATCH_
+                  </h3>
+                  <p className="text-[var(--isc-dark-sage)]/70 font-medium text-xl leading-tight mb-8">
+                    Delivery to 100+ integrations with <br /> 
+                    <span className="text-[var(--isc-dark-sage)]">guaranteed at-least-once semantics.</span>
+                  </p>
+                </div>
+                
+                <div className="flex gap-3">
+                  {[Zap, Activity, Database, GitCommit, Network].map((Icon, i) => (
+                    <div key={i} className="w-12 h-12 border border-[var(--isc-dark-sage)]/10 bg-white/50 backdrop-blur-sm flex items-center justify-center text-[var(--isc-dark-sage)] shadow-sm hover:border-[var(--isc-sage)] transition-colors">
+                      <Icon size={22} strokeWidth={1.5} />
+                    </div>
+                  ))}
+                </div>
+              </div>
+
+              {/* Slide 4: Signal Contract - Code/Dark */}
+              <div className="md:col-span-7 bg-[var(--isc-near-black)] p-12 min-h-[480px] flex flex-col justify-center border border-[var(--isc-sage)]/20 relative overflow-hidden shadow-2xl">
+                <div className="absolute top-0 right-0 p-8">
+                  <div className="text-[10px] font-bold font-display text-[var(--isc-sage)] uppercase tracking-[0.5em] opacity-30 rotate-90 origin-right">
+                    PROTOCOL_v1.0
+                  </div>
+                </div>
+                
+                <div className="relative z-10">
+                  <h4 className="text-[var(--isc-sage)] font-display font-black text-xs uppercase tracking-[0.4em] mb-16 flex items-center gap-4">
+                    <span className="w-12 h-[1px] bg-[var(--isc-sage)]/40"></span>
+                    THE_ATOMIC_PRIMITIVE
+                  </h4>
+                  
+                  <div className="font-mono text-xl md:text-2xl text-[var(--isc-canvas)]/90 leading-relaxed mb-12">
+                    <span className="text-[var(--isc-sage)] font-bold">type</span> Signal <span className="text-[var(--isc-sage)] font-bold">struct</span> {'{'} <br />
+                    &nbsp;&nbsp;ID &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span className="text-[var(--isc-sage)]">ULID</span> <br />
+                    &nbsp;&nbsp;Source &nbsp;&nbsp;string <br />
+                    &nbsp;&nbsp;Type &nbsp;&nbsp;&nbsp;&nbsp;string <br />
+                    &nbsp;&nbsp;TraceID &nbsp;<span className="text-[var(--isc-sage)] opacity-60">string</span> <br />
+                    &nbsp;&nbsp;Payload &nbsp;<span className="text-[var(--isc-sage)]">JSON</span> <br />
+                    {'}'}
+                  </div>
+                  
+                  <div className="flex items-center gap-6">
+                    <div className="px-4 py-1.5 border border-[var(--isc-sage)]/30 text-[var(--isc-sage)] text-[10px] font-bold font-display uppercase tracking-widest">
+                      Immutable_Contract
+                    </div>
+                    <div className="px-4 py-1.5 bg-[var(--isc-sage)]/10 text-[var(--isc-sage)] text-[10px] font-bold font-display uppercase tracking-widest">
+                      Thread_Safe
+                    </div>
+                  </div>
+                </div>
+                
+                {/* Decorative Pattern (Ref inspired) */}
+                <div className="absolute bottom-0 right-0 w-48 h-48 opacity-[0.03] pointer-events-none">
+                  <div className="grid grid-cols-6 w-full h-full">
+                    {[...Array(36)].map((_, i) => (
+                      <div key={i} className="border-[0.5px] border-[var(--isc-sage)]" />
+                    ))}
+                  </div>
+                </div>
+              </div>
             </div>
           </div>
         </section>
@@ -437,7 +727,205 @@ assertions:
           from { opacity: 0; transform: translateY(10px); }
           to { opacity: 1; transform: translateY(0); }
         }
+        @keyframes shimmer {
+          0% { transform: translateX(-100%); }
+          100% { transform: translateX(100%); }
+        }
+        @keyframes dash {
+          to { stroke-dashoffset: -1000; }
+        }
+        @keyframes scan {
+          0%, 100% { transform: translateY(0); }
+          50% { transform: translateY(96px); }
+        }
       `}</style>
+    </div>
+  );
+}
+
+function SignalsBackground() {
+  return (
+    <div className="absolute inset-0 pointer-events-none overflow-hidden">
+      <div
+        className="absolute inset-0 z-0 opacity-40 group-hover:opacity-100 transition-opacity duration-700"
+        style={{ maskImage: 'radial-gradient(circle at bottom left, transparent 20%, black 60%)', WebkitMaskImage: 'radial-gradient(circle at bottom left, transparent 20%, black 60%)' }}
+      >
+        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-full h-full flex items-center justify-center scale-110">
+          <div className="relative w-80 h-80">
+            <div className="absolute inset-0 border border-[var(--isc-dark-sage)]/5 rounded-full" />
+            <div className="absolute inset-12 border border-[var(--isc-dark-sage)]/10 rounded-full" />
+            <div className="absolute inset-24 border border-[var(--isc-sage)]/20 rounded-full border-dashed animate-[spin_40s_linear_infinite]" />
+            <div className="absolute top-0 left-1/2 -translate-x-1/2 w-8 h-8 bg-[var(--isc-canvas)] border border-[var(--isc-dark-sage)]/10 rounded shadow-sm flex items-center justify-center transform group-hover:-translate-y-2 transition-transform duration-700">
+              <Webhook size={14} className="text-[var(--isc-sage)]" />
+            </div>
+            <div className="absolute bottom-0 left-1/2 -translate-x-1/2 w-8 h-8 bg-[var(--isc-canvas)] border border-[var(--isc-dark-sage)]/10 rounded shadow-sm flex items-center justify-center transform group-hover:translate-y-2 transition-transform duration-700">
+              <Zap size={14} className="text-[var(--isc-sage)]" />
+            </div>
+            <div className="absolute left-0 top-1/2 -translate-y-1/2 w-8 h-8 bg-[var(--isc-canvas)] border border-[var(--isc-dark-sage)]/10 rounded shadow-sm flex items-center justify-center transform group-hover:-translate-x-2 transition-transform duration-700">
+              <Braces size={14} className="text-[var(--isc-sage)]" />
+            </div>
+            <div className="absolute right-0 top-1/2 -translate-y-1/2 w-8 h-8 bg-[var(--isc-canvas)] border border-[var(--isc-dark-sage)]/10 rounded shadow-sm flex items-center justify-center transform group-hover:translate-x-2 transition-transform duration-700">
+              <Activity size={14} className="text-[var(--isc-sage)]" />
+            </div>
+            <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-16 h-16 bg-[var(--isc-canvas)] border-2 border-[var(--isc-dark-sage)] rounded shadow-2xl flex items-center justify-center z-10 overflow-hidden">
+              <div className="font-display font-black text-xs text-[var(--isc-dark-sage)]">SIG_IN</div>
+              <div className="absolute bottom-0 left-0 w-full h-1 bg-[var(--isc-sage)] animate-[shimmer_2s_infinite]" />
+            </div>
+            <svg className="absolute inset-0 w-full h-full opacity-20" viewBox="0 0 320 320">
+              <line x1="160" y1="40" x2="160" y2="160" stroke="var(--isc-dark-sage)" strokeWidth="1" />
+              <line x1="160" y1="280" x2="160" y2="160" stroke="var(--isc-dark-sage)" strokeWidth="1" />
+              <line x1="40" y1="160" x2="160" y2="160" stroke="var(--isc-dark-sage)" strokeWidth="1" />
+              <line x1="280" y1="160" x2="160" y2="160" stroke="var(--isc-dark-sage)" strokeWidth="1" />
+            </svg>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function IntegrationsBackground() {
+  const icons = [Database, Webhook, Zap, GitCommit, Network, Braces, Activity];
+  return (
+    <div className="absolute inset-0 pointer-events-none overflow-hidden">
+      <div
+        className="absolute inset-0 z-0 opacity-40 group-hover:opacity-100 transition-opacity duration-700"
+        style={{ maskImage: 'radial-gradient(circle at bottom left, transparent 10%, black 50%)', WebkitMaskImage: 'radial-gradient(circle at bottom left, transparent 10%, black 50%)' }}
+      >
+        <div className="absolute top-1/3 left-1/2 -translate-x-1/4 w-full h-full">
+          <div className="relative">
+            {/* Hub */}
+            <div className="w-20 h-20 bg-[var(--isc-canvas)] border-2 border-[var(--isc-dark-sage)] rounded-full shadow-2xl flex items-center justify-center z-20 relative group-hover:scale-110 transition-transform duration-500">
+              <div className="w-10 h-10 bg-[var(--isc-dark-sage)] rounded-full flex items-center justify-center">
+                <Network size={20} className="text-[var(--isc-sage)]" />
+              </div>
+            </div>
+
+            {/* Spokes and App Icons */}
+            <div className="absolute top-0 left-10 w-64 h-80 pointer-events-none">
+              {icons.map((Icon, i) => {
+                const x = 140;
+                const y = (i - 3) * 60;
+                return (
+                  <div key={i} className="absolute top-10 left-0" style={{ transform: `translate(${x}px, ${y}px)` }}>
+                    <div className="w-10 h-10 bg-[var(--isc-canvas)] border border-[var(--isc-dark-sage)]/10 rounded-full shadow-sm flex items-center justify-center transform group-hover:translate-x-2 transition-transform duration-700" style={{ transitionDelay: `${i * 50}ms` }}>
+                      <Icon size={16} className="text-[var(--isc-sage)]" />
+                    </div>
+                    {/* Curved Spoke (SVG) */}
+                    <svg className="absolute top-5 right-10 w-[140px] h-[100px] overflow-visible" style={{ transform: 'scaleX(-1)' }}>
+                      <path
+                        d={`M 0 0 C 60 0, 80 ${-y}, 140 ${-y}`}
+                        fill="none"
+                        stroke="var(--isc-dark-sage)"
+                        strokeWidth="1"
+                        className="opacity-10"
+                      />
+                    </svg>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function UnitsBackground() {
+  return (
+    <div className="absolute inset-0 pointer-events-none overflow-hidden">
+      <div
+        className="absolute inset-0 z-0 opacity-30 group-hover:opacity-80 transition-opacity duration-700"
+        style={{ maskImage: 'radial-gradient(circle at bottom left, transparent 20%, black 60%)', WebkitMaskImage: 'radial-gradient(circle at bottom left, transparent 20%, black 60%)' }}
+      >
+        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-full h-full flex items-center justify-center">
+          <div className="relative w-64 h-64">
+            <div className="absolute inset-0 border border-[var(--isc-dark-sage)]/10 rounded-full" />
+            <div className="absolute inset-10 border border-[var(--isc-sage)]/20 rounded-full animate-[spin_20s_linear_infinite]" />
+            <div className="absolute inset-20 border border-[var(--isc-dark-sage)]/20 rounded-full" />
+            <div className="absolute top-1/2 -left-2 -translate-y-1/2 w-6 h-6 bg-[var(--isc-canvas)] border border-[var(--isc-dark-sage)]/10 rounded-full shadow flex items-center justify-center">
+              <div className="w-1.5 h-1.5 bg-[var(--isc-sage)] rounded-full animate-pulse" />
+            </div>
+            <div className="absolute top-1/2 -right-2 -translate-y-1/2 w-6 h-6 bg-[var(--isc-canvas)] border border-[var(--isc-dark-sage)]/10 rounded-full shadow flex items-center justify-center">
+              <div className="w-1.5 h-1.5 bg-[var(--isc-dark-sage)] rounded-full" />
+            </div>
+            <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-14 h-14 bg-[var(--isc-canvas)] border border-[var(--isc-dark-sage)]/20 rounded-xl shadow-xl flex items-center justify-center">
+              <Workflow size={20} className="text-[var(--isc-dark-sage)]" />
+            </div>
+            <svg className="absolute inset-0 w-full h-full opacity-5" viewBox="0 0 256 256">
+              {[...Array(8)].map((_, i) => (
+                <line key={i} x1="128" y1="128" x2={128 + 100 * Math.cos(i * Math.PI / 4)} y2={128 + 100 * Math.sin(i * Math.PI / 4)} stroke="currentColor" strokeWidth="1" />
+              ))}
+            </svg>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function LabsBackground() {
+  return (
+    <div className="absolute inset-0 pointer-events-none overflow-hidden">
+      <div
+        className="absolute inset-0 z-0 opacity-20 group-hover:opacity-60 transition-opacity duration-700"
+        style={{ maskImage: 'radial-gradient(circle at bottom left, transparent 20%, black 60%)', WebkitMaskImage: 'radial-gradient(circle at bottom left, transparent 20%, black 60%)' }}
+      >
+        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-full h-full flex items-center justify-center">
+          <div className="relative w-64 h-64">
+            <div className="absolute inset-0 border border-[var(--isc-dark-sage)]/20 rounded-full border-dashed animate-[spin_60s_linear_infinite]" />
+            <div className="absolute inset-6 border border-[var(--isc-sage)]/30 rounded-full border-dashed animate-[spin_40s_linear_infinite_reverse]" />
+            <div className="absolute inset-12 border border-[var(--isc-dark-sage)]/20 rounded-full border-dashed" />
+            <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-16 h-16 bg-[var(--isc-canvas)] border-2 border-[var(--isc-dark-sage)] rounded shadow-2xl flex items-center justify-center">
+              <div className="font-display font-bold text-lg text-[var(--isc-dark-sage)]">LAB</div>
+            </div>
+            <div className="absolute top-4 left-4 w-8 h-8 bg-[var(--isc-canvas)] border border-[var(--isc-dark-sage)]/10 rounded flex items-center justify-center shadow-sm">
+              <Activity size={14} className="text-[var(--isc-sage)]" />
+            </div>
+            <div className="absolute bottom-4 right-4 w-8 h-8 bg-[var(--isc-canvas)] border border-[var(--isc-dark-sage)]/10 rounded flex items-center justify-center shadow-sm">
+              <Zap size={14} className="text-[var(--isc-sage)]" />
+            </div>
+            <div className="absolute top-4 right-4 w-8 h-8 bg-[var(--isc-canvas)] border border-[var(--isc-dark-sage)]/10 rounded flex items-center justify-center shadow-sm">
+              <Filter size={14} className="text-[var(--isc-sage)]" />
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function S1Background() {
+  return (
+    <div className="absolute inset-0 pointer-events-none overflow-hidden">
+      <div
+        className="absolute inset-0 z-0 opacity-10 group-hover:opacity-40 transition-opacity duration-1000"
+        style={{ maskImage: 'radial-gradient(circle at bottom left, transparent 20%, black 60%)', WebkitMaskImage: 'radial-gradient(circle at bottom left, transparent 20%, black 60%)' }}
+      >
+        <div className="absolute top-1/2 right-[10%] -translate-y-1/2 scale-125">
+          <div className="relative w-96 h-96">
+            <div className="absolute inset-0 border-2 border-[var(--isc-sage)]/20 rounded-full animate-[spin_40s_linear_infinite]" />
+            <div className="absolute inset-12 border border-[var(--isc-sage)]/30 rounded-full border-dashed animate-[spin_30s_linear_infinite_reverse]" />
+            <div className="absolute inset-24 border-2 border-[var(--isc-sage)]/40 rounded-full" />
+            <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-32 h-32 bg-[var(--isc-dark-sage)] border border-[var(--isc-sage)] rounded-2xl shadow-[0_0_80px_rgba(183,230,119,0.2)] flex items-center justify-center">
+              <div className="relative">
+                <div className="font-display font-black text-6xl text-[var(--isc-sage)]">S1</div>
+                <div className="absolute -top-12 -right-10 w-8 h-8 bg-[var(--isc-sage)] rounded-full flex items-center justify-center shadow-xl">
+                  <Zap size={16} className="text-[var(--isc-dark-sage)]" />
+                </div>
+              </div>
+            </div>
+            <div className="absolute top-0 right-0 w-24 h-24 border border-[var(--isc-sage)]/20 rounded-xl flex items-center justify-center bg-[var(--isc-dark-sage)]/50 backdrop-blur-sm group-hover:translate-x-4 transition-transform duration-1000">
+              <div className="text-[10px] font-mono text-[var(--isc-sage)] font-bold text-center leading-tight">ISO<br />27001</div>
+            </div>
+            <div className="absolute bottom-0 left-0 w-24 h-24 border border-[var(--isc-sage)]/20 rounded-xl flex items-center justify-center bg-[var(--isc-dark-sage)]/50 backdrop-blur-sm group-hover:-translate-x-4 transition-transform duration-1000">
+              <div className="text-[10px] font-mono text-[var(--isc-sage)] font-bold text-center leading-tight">SOC2<br />TYPE II</div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div className="absolute inset-0" style={{ backgroundImage: 'radial-gradient(circle at 2px 2px, var(--isc-sage) 0.5px, transparent 0)', backgroundSize: '48px 48px', opacity: 0.05 }} />
     </div>
   );
 }
@@ -452,29 +940,6 @@ function SignalBadge({ type, id, color }: { type: string; id: string; color: str
   );
 }
 
-function ProductCard({ num, title, subtitle, desc, features }: { num: string; title: string; subtitle: string; desc: string; features: string[] }) {
-  return (
-    <div className="group p-8 border border-[var(--isc-dark-sage)]/10 hover:border-[var(--isc-sage)] transition-all bg-white hover:shadow-2xl hover:-translate-y-1 relative">
-      <div className="font-display text-[4rem] font-bold text-[var(--isc-dark-sage)]/5 absolute top-0 right-4 leading-none select-none">
-        {num}
-      </div>
-      <div className="font-display text-[10px] font-bold text-[var(--isc-sage)] mb-2 tracking-[0.3em]">
-        {subtitle}
-      </div>
-      <h3 className="font-display text-2xl font-bold text-[var(--isc-dark-sage)] mb-4">{title}</h3>
-      <p className="text-sm text-[var(--isc-near-black)]/60 leading-relaxed mb-8">
-        {desc}
-      </p>
-      <ul className="space-y-2">
-        {features.map((f, i) => (
-          <li key={i} className="font-display text-[9px] uppercase tracking-widest font-bold text-[var(--isc-near-black)]/30 group-hover:text-[var(--isc-dark-sage)] transition-colors">
-            - {f}
-          </li>
-        ))}
-      </ul>
-    </div>
-  );
-}
 
 const iconsMap: Record<string, any> = {
   Activity, FileText, Filter, Database, Zap, GitCommit, Webhook, Workflow
