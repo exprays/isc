@@ -11,41 +11,21 @@ import {
   DialogTitle,
   DialogDescription,
 } from "@/components/ui/dialog";
-
-type UnitType = {
-  type: string;
-  label: string;
-  description: string;
-  icon: string;
-  color: string;
-  category: string;
-};
-
-const UNIT_TYPES: UnitType[] = [
-  { type: "filter", label: "Filter", icon: "⊘", description: "CEL expression gate — drops signals that don't match the condition", color: "#B8C97A", category: "routing" },
-  { type: "transform", label: "Transform", icon: "⇄", description: "JSONata transformation applied to signal payloads for reshaping", color: "#7AB8C9", category: "processing" },
-  { type: "branch", label: "Branch", icon: "⑂", description: "Conditional routing — splits signal flow based on CEL expressions", color: "#C9A87A", category: "routing" },
-  { type: "enrich", label: "Enrich", icon: "⊕", description: "HTTP lookup to merge external data into the signal payload", color: "#A87AC9", category: "processing" },
-  { type: "aggregate", label: "Aggregate", icon: "∑", description: "Window-based accumulation with tumbling or sliding windows", color: "#7AC9A8", category: "processing" },
-  { type: "dedupe", label: "Dedupe", icon: "◎", description: "Suppress duplicate signals within a configurable time window", color: "#C97A9A", category: "control" },
-  { type: "delay", label: "Delay", icon: "⏱", description: "Buffer signals for a configured duration before forwarding", color: "#9AC97A", category: "control" },
-  { type: "rate_limit", label: "Rate Limit", icon: "⊙", description: "Control signal throughput with per-window rate limits", color: "#C9C97A", category: "control" },
-  { type: "log", label: "Log", icon: "◈", description: "Record signals for debugging, audit trails, and monitoring", color: "#999", category: "observability" },
-];
+import { UNIT_CATALOG } from "@/lib/unit-catalog";
 
 type Props = { onDragStart: (type: string) => void };
 
 export function UnitPaletteRedesign({ onDragStart }: Props) {
   const [search, setSearch] = useState("");
-  const [infoUnit, setInfoUnit] = useState<UnitType | null>(null);
+  const [infoUnit, setInfoUnit] = useState<typeof UNIT_CATALOG[number] | null>(null);
 
   const filtered = search
-    ? UNIT_TYPES.filter(u =>
+    ? UNIT_CATALOG.filter(u =>
         u.label.toLowerCase().includes(search.toLowerCase()) ||
         u.type.toLowerCase().includes(search.toLowerCase()) ||
         u.category.toLowerCase().includes(search.toLowerCase())
       )
-    : UNIT_TYPES;
+    : UNIT_CATALOG;
 
   const categories = [...new Set(filtered.map(u => u.category))];
 
@@ -92,7 +72,7 @@ export function UnitPaletteRedesign({ onDragStart }: Props) {
                         color: u.color,
                       }}
                     >
-                      {u.icon}
+                      <u.icon size={16} weight="duotone" />
                     </div>
                     <div className="flex-1 min-w-0">
                       <div className="text-[11px] font-display font-bold text-[var(--isc-dark-sage)] truncate">
@@ -149,7 +129,7 @@ export function UnitPaletteRedesign({ onDragStart }: Props) {
                     color: infoUnit.color,
                   }}
                 >
-                  {infoUnit.icon}
+                  <infoUnit.icon size={20} weight="duotone" />
                 </div>
               )}
               <div>

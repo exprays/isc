@@ -71,16 +71,16 @@ export default function PipelineCommitsPage() {
           <Button
             onClick={loadCommits}
             variant="outline"
-            className="h-10 border-[var(--isc-dark-sage)]/10 text-[var(--isc-dark-sage)] font-bold tracking-widest uppercase text-[10px] px-6 rounded-xl"
+            className="h-9 border-[var(--isc-dark-sage)]/10 text-[var(--isc-dark-sage)] font-bold tracking-[0.2em] uppercase text-[9px] px-6 rounded-none bg-white"
           >
-            <RefreshCw className={`mr-2 size-3.5 ${loading ? "animate-spin" : ""}`} />
-            Refresh
+            <RefreshCw className={`mr-2 size-3 ${loading ? "animate-spin" : ""}`} />
+            Sync_History
           </Button>
         </div>
       </section>
 
       {/* Timeline */}
-      <Card className="border-none bg-white/60 shadow-sm ring-1 ring-[var(--isc-dark-sage)]/5 overflow-hidden">
+      <Card className="rounded-none border border-[var(--isc-dark-sage)]/10 bg-white/60 shadow-sm overflow-hidden">
         <CardContent className="p-0">
           {loading ? (
             <div className="py-20 text-center">
@@ -121,18 +121,11 @@ export default function PipelineCommitsPage() {
                   {/* Content */}
                   <div className="flex-1 min-w-0">
                     <div className="flex items-center gap-3 mb-1.5">
-                      <Badge
-                        variant={i === 0 ? "default" : "outline"}
-                        className={
-                          i === 0
-                            ? "bg-[var(--isc-dark-sage)] text-[var(--isc-sage)] text-[9px] uppercase tracking-widest font-bold py-0"
-                            : "border-[var(--isc-dark-sage)]/10 text-[var(--isc-dark-sage)]/40 text-[9px] uppercase tracking-widest font-bold py-0"
-                        }
-                      >
+                      <Badge variant="outline" className="rounded-none border-[var(--isc-dark-sage)]/10 text-[var(--isc-dark-sage)]/60 text-[9px] font-mono font-bold px-2 py-0">
                         v{commit.version}
                       </Badge>
                       {i === 0 && (
-                        <Badge variant="secondary" className="bg-green-500/10 text-green-700 text-[8px] uppercase tracking-widest font-bold py-0 border-none">
+                        <Badge variant="outline" className="rounded-none border-[var(--isc-dark-sage)]/20 bg-[var(--isc-dark-sage)]/5 text-[var(--isc-dark-sage)] text-[9px] uppercase tracking-widest font-bold px-2 py-0">
                           Latest
                         </Badge>
                       )}

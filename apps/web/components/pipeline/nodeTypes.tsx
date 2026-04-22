@@ -1,33 +1,28 @@
-import { memo } from "react";
+"use client";
+
+import { JSX, memo } from "react";
 import { Handle, Position, type NodeProps } from "reactflow";
+import { UNIT_CATALOG } from "@/lib/unit-catalog";
 
 const unitColors: Record<string, string> = {
-  filter:     "#B8C97A",
-  transform:  "#7AB8C9",
-  branch:     "#C9A87A",
-  enrich:     "#A87AC9",
-  aggregate:  "#7AC9A8",
-  dedupe:     "#C97A9A",
-  delay:      "#9AC97A",
+  filter: "#B8C97A",
+  transform: "#7AB8C9",
+  branch: "#C9A87A",
+  enrich: "#A87AC9",
+  aggregate: "#7AC9A8",
+  dedupe: "#C97A9A",
+  delay: "#9AC97A",
   rate_limit: "#C9C97A",
-  log:        "#999",
+  log: "#999",
 };
 
-const unitIcons: Record<string, string> = {
-  filter:     "⊘",
-  transform:  "⇄",
-  branch:     "⑂",
-  enrich:     "⊕",
-  aggregate:  "∑",
-  dedupe:     "◎",
-  delay:      "⏱",
-  rate_limit: "⊙",
-  log:        "◈",
-};
+const unitIcons = Object.fromEntries(
+  UNIT_CATALOG.map((unit) => [unit.type, unit.icon]),
+) as Record<string, (props: { size?: number | string; className?: string; weight?: string }) => JSX.Element>;
 
 function UnitNode({ data, selected }: NodeProps) {
-  const color  = unitColors[data.type] ?? "#ccc";
-  const icon   = unitIcons[data.type]  ?? "?";
+  const color = unitColors[data.type] ?? "#ccc";
+  const Icon = unitIcons[data.type];
 
   return (
     <div style={{
@@ -46,7 +41,9 @@ function UnitNode({ data, selected }: NodeProps) {
         style={{ background: color, width: 8, height: 8, border: "2px solid #fff" }} />
 
       <div style={{ display: "flex", alignItems: "center", gap: "6px", marginBottom: "4px" }}>
-        <span style={{ color, fontSize: "1rem" }}>{icon}</span>
+        <span style={{ color, fontSize: "1rem", display: "inline-flex" }}>
+          {Icon ? <Icon size={16} weight="duotone" /> : "?"}
+        </span>
         <span style={{ color: "var(--isc-dark-sage)", fontWeight: 600, letterSpacing: "0.03em" }}>
           {data.type}
         </span>

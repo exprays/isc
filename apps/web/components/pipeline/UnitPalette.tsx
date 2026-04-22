@@ -1,21 +1,4 @@
-type UnitType = {
-  type: string;
-  label: string;
-  description: string;
-  icon: string;
-};
-
-const UNIT_TYPES: UnitType[] = [
-  { type: "filter",     label: "Filter",     icon: "⊘", description: "CEL expression gate" },
-  { type: "transform",  label: "Transform",  icon: "⇄", description: "JSONata transformation" },
-  { type: "branch",     label: "Branch",     icon: "⑂", description: "Conditional routing" },
-  { type: "enrich",     label: "Enrich",     icon: "⊕", description: "HTTP lookup merge" },
-  { type: "aggregate",  label: "Aggregate",  icon: "∑", description: "Window accumulation" },
-  { type: "dedupe",     label: "Dedupe",     icon: "◎", description: "Duplicate suppression" },
-  { type: "delay",      label: "Delay",      icon: "⏱", description: "Timed buffer" },
-  { type: "rate_limit", label: "Rate Limit", icon: "⊙", description: "Throughput control" },
-  { type: "log",        label: "Log",        icon: "◈", description: "Signal recording" },
-];
+import { UNIT_CATALOG } from "@/lib/unit-catalog";
 
 type Props = { onDragStart: (type: string) => void };
 
@@ -38,7 +21,7 @@ export function UnitPalette({ onDragStart }: Props) {
         UNIT_PALETTE
       </div>
 
-      {UNIT_TYPES.map((u) => (
+      {UNIT_CATALOG.map((u) => (
         <div
           key={u.type}
           draggable
@@ -54,7 +37,9 @@ export function UnitPalette({ onDragStart }: Props) {
           onMouseEnter={(e) => (e.currentTarget.style.background = "rgba(184,201,122,0.08)")}
           onMouseLeave={(e) => (e.currentTarget.style.background = "transparent")}
         >
-          <span style={{ fontSize: "1rem", minWidth: "20px" }}>{u.icon}</span>
+          <span style={{ fontSize: "1rem", minWidth: "20px", display: "inline-flex" }}>
+            <u.icon size={16} weight="duotone" />
+          </span>
           <div>
             <div style={{ fontSize: "0.72rem", color: "var(--isc-dark-sage)" }}>{u.label}</div>
             <div style={{ fontSize: "0.6rem", color: "#999" }}>{u.description}</div>

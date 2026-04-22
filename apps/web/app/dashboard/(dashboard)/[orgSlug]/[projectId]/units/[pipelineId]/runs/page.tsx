@@ -93,10 +93,10 @@ export default function PipelineRunsPage() {
           <Button
             onClick={loadRuns}
             variant="outline"
-            className="h-10 border-[var(--isc-dark-sage)]/10 text-[var(--isc-dark-sage)] font-bold tracking-widest uppercase text-[10px] px-6 rounded-xl"
+            className="h-9 border-[var(--isc-dark-sage)]/10 text-[var(--isc-dark-sage)] font-bold tracking-[0.2em] uppercase text-[9px] px-6 rounded-none bg-white"
           >
-            <RefreshCw className={`mr-2 size-3.5 ${loading ? "animate-spin" : ""}`} />
-            Refresh
+            <RefreshCw className={`mr-2 size-3 ${loading ? "animate-spin" : ""}`} />
+            Refresh_Log
           </Button>
         </div>
       </section>
@@ -110,27 +110,24 @@ export default function PipelineRunsPage() {
       </section>
 
       {/* Filter Tabs */}
-      <div className="flex items-center gap-2">
+      <div className="flex items-center gap-1.5 p-1 bg-[var(--isc-canvas)]/50 border border-[var(--isc-dark-sage)]/10 w-fit">
         {(["all", "success", "failed", "shadow"] as const).map(f => (
           <button
             key={f}
             onClick={() => setFilter(f)}
-            className={`px-3 py-1.5 rounded-lg text-[9px] font-bold uppercase tracking-widest transition-all ${
+            className={`px-4 py-1.5 text-[9px] font-display font-bold uppercase tracking-[0.2em] transition-all ${
               filter === f
-                ? "bg-[var(--isc-dark-sage)] text-[var(--isc-sage)] shadow-lg"
-                : "text-[var(--isc-dark-sage)]/40 hover:bg-[var(--isc-canvas)]"
+                ? "bg-[var(--isc-sage)] text-[var(--isc-dark-sage)] shadow-sm"
+                : "text-[var(--isc-dark-sage)]/40 hover:text-[var(--isc-dark-sage)]"
             }`}
           >
-            {f === "all" ? `All (${runs.length})` :
-             f === "success" ? `Success (${successCount})` :
-             f === "failed" ? `Failed (${failedCount})` :
-             `Shadow (${shadowCount})`}
+            {f === "all" ? `All_Runs` : f.toUpperCase()}
           </button>
         ))}
       </div>
 
       {/* Runs List */}
-      <Card className="border-none bg-white/60 shadow-sm ring-1 ring-[var(--isc-dark-sage)]/5 overflow-hidden">
+      <Card className="rounded-none border border-[var(--isc-dark-sage)]/10 bg-white/60 shadow-sm overflow-hidden">
         <CardContent className="p-0">
           {loading ? (
             <div className="py-20 text-center">
@@ -186,12 +183,12 @@ export default function PipelineRunsPage() {
                   </div>
                   <div className="col-span-2">
                     {run.shadow ? (
-                      <Badge variant="outline" className="border-blue-500/20 text-blue-600 text-[8px] uppercase tracking-widest font-bold py-0">
+                      <Badge variant="outline" className="rounded-none border-blue-500/20 text-blue-600 text-[8px] uppercase tracking-widest font-bold py-0 bg-blue-50/50">
                         <Eye className="mr-1 size-2.5" />
                         Shadow
                       </Badge>
                     ) : (
-                      <Badge variant="outline" className="border-[var(--isc-dark-sage)]/10 text-[var(--isc-dark-sage)]/40 text-[8px] uppercase tracking-widest font-bold py-0">
+                      <Badge variant="outline" className="rounded-none border-[var(--isc-dark-sage)]/10 text-[var(--isc-dark-sage)]/40 text-[8px] uppercase tracking-widest font-bold py-0">
                         Production
                       </Badge>
                     )}
@@ -218,15 +215,15 @@ export default function PipelineRunsPage() {
 function RunStatusIcon({ status }: { status: string }) {
   switch (status) {
     case "SUCCESS":
-      return <CheckCircle2 className="size-4 text-green-500" />;
+      return <CheckCircle2 className="size-3.5 text-green-600" />;
     case "FAILED":
-      return <XCircle className="size-4 text-red-500" />;
+      return <XCircle className="size-3.5 text-red-500" />;
     case "RUNNING":
-      return <Play className="size-4 text-blue-500 animate-pulse" />;
+      return <Play className="size-3.5 text-blue-500 animate-pulse" />;
     case "PENDING":
-      return <Clock className="size-4 text-amber-500" />;
+      return <Clock className="size-3.5 text-amber-500" />;
     default:
-      return <Pause className="size-4 text-gray-400" />;
+      return <Pause className="size-3.5 text-gray-400" />;
   }
 }
 
@@ -234,9 +231,9 @@ function MiniMetric({ label, value, icon, highlight }: {
   label: string; value: string; icon: React.ReactNode; highlight?: "green" | "red";
 }) {
   return (
-    <Card className="border-none bg-white shadow-sm ring-1 ring-[var(--isc-dark-sage)]/5 overflow-hidden">
-      <CardContent className="p-4 flex items-center gap-3">
-        <div className={`size-9 rounded-lg flex items-center justify-center ${
+    <Card className="rounded-none border border-[var(--isc-dark-sage)]/10 bg-white shadow-sm overflow-hidden">
+      <CardContent className="p-4 flex items-center gap-4">
+        <div className={`size-10 rounded-none flex items-center justify-center border border-[var(--isc-dark-sage)]/5 ${
           highlight === "green" ? "bg-green-500/10" :
           highlight === "red" ? "bg-red-500/10" :
           "bg-[var(--isc-canvas)]"
@@ -244,8 +241,8 @@ function MiniMetric({ label, value, icon, highlight }: {
           {icon}
         </div>
         <div>
-          <div className="text-lg font-display font-bold text-[var(--isc-dark-sage)]">{value}</div>
-          <div className="text-[8px] font-bold text-[var(--isc-dark-sage)]/30 uppercase tracking-widest">{label}</div>
+          <div className="text-xl font-display font-bold text-[var(--isc-dark-sage)] leading-none tracking-tighter mb-1">{value}</div>
+          <div className="text-[8px] font-display font-bold text-[var(--isc-dark-sage)]/30 uppercase tracking-[0.2em]">{label}</div>
         </div>
       </CardContent>
     </Card>

@@ -56,11 +56,11 @@ export default function PipelineSettingsPage() {
       </section>
 
       {/* General Settings */}
-      <Card className="border-none bg-white shadow-sm ring-1 ring-[var(--isc-dark-sage)]/5 overflow-hidden">
-        <CardHeader className="pb-4 border-b border-[var(--isc-dark-sage)]/5">
+      <Card className="rounded-none border border-[var(--isc-dark-sage)]/10 bg-white shadow-sm overflow-hidden">
+        <CardHeader className="pb-4 border-b border-[var(--isc-dark-sage)]/5 bg-[var(--isc-canvas)]/30">
           <CardTitle className="text-[10px] font-display font-bold uppercase tracking-[0.3em] text-[var(--isc-dark-sage)]/60 flex items-center gap-2">
             <Settings className="size-3.5" />
-            General
+            General_Configuration
           </CardTitle>
         </CardHeader>
         <CardContent className="p-6 space-y-5">
@@ -72,30 +72,27 @@ export default function PipelineSettingsPage() {
               value={name}
               onChange={e => setName(e.target.value)}
               placeholder="Pipeline name"
-              className="h-11 border-[var(--isc-dark-sage)]/10 font-display text-sm rounded-xl bg-[var(--isc-canvas)]/50"
+              className="h-10 border-[var(--isc-dark-sage)]/10 font-display text-[11px] rounded-none bg-[var(--isc-canvas)]/50 focus:ring-[var(--isc-sage)] focus:border-[var(--isc-sage)]"
             />
           </div>
         </CardContent>
       </Card>
 
       {/* Execution Settings */}
-      <Card className="border-none bg-white shadow-sm ring-1 ring-[var(--isc-dark-sage)]/5 overflow-hidden">
-        <CardHeader className="pb-4 border-b border-[var(--isc-dark-sage)]/5">
+      <Card className="rounded-none border border-[var(--isc-dark-sage)]/10 bg-white shadow-sm overflow-hidden">
+        <CardHeader className="pb-4 border-b border-[var(--isc-dark-sage)]/5 bg-[var(--isc-canvas)]/30">
           <div className="flex items-center justify-between">
             <CardTitle className="text-[10px] font-display font-bold uppercase tracking-[0.3em] text-[var(--isc-dark-sage)]/60 flex items-center gap-2">
               <Zap className="size-3.5" />
-              Execution
+              Runtime_Parameters
             </CardTitle>
             <button
               onClick={() => setArchiveInfo(true)}
-              className="size-5 rounded-full flex items-center justify-center hover:bg-[var(--isc-canvas)] transition-colors"
+              className="size-5 rounded-none flex items-center justify-center hover:bg-[var(--isc-canvas)] transition-colors border border-[var(--isc-dark-sage)]/5"
             >
               <Info className="size-3 text-[var(--isc-dark-sage)]/30" />
             </button>
           </div>
-          <CardDescription className="text-[11px] font-body text-[var(--isc-dark-sage)]/40">
-            Control how this pipeline processes incoming signals.
-          </CardDescription>
         </CardHeader>
         <CardContent className="p-6 space-y-5">
           <SettingRow
@@ -122,11 +119,11 @@ export default function PipelineSettingsPage() {
       </Card>
 
       {/* Safety & Monitoring */}
-      <Card className="border-none bg-white shadow-sm ring-1 ring-[var(--isc-dark-sage)]/5 overflow-hidden">
-        <CardHeader className="pb-4 border-b border-[var(--isc-dark-sage)]/5">
+      <Card className="rounded-none border border-[var(--isc-dark-sage)]/10 bg-white shadow-sm overflow-hidden">
+        <CardHeader className="pb-4 border-b border-[var(--isc-dark-sage)]/5 bg-[var(--isc-canvas)]/30">
           <CardTitle className="text-[10px] font-display font-bold uppercase tracking-[0.3em] text-[var(--isc-dark-sage)]/60 flex items-center gap-2">
             <Shield className="size-3.5" />
-            Safety & Monitoring
+            Safety_&_Observability
           </CardTitle>
         </CardHeader>
         <CardContent className="p-6 space-y-5">
@@ -149,42 +146,42 @@ export default function PipelineSettingsPage() {
       </Card>
 
       {/* Danger Zone */}
-      <Card className="border-none bg-white shadow-sm ring-1 ring-red-200 overflow-hidden">
-        <CardHeader className="pb-4 border-b border-red-100">
+      <Card className="rounded-none border border-red-200 bg-white shadow-sm overflow-hidden">
+        <CardHeader className="pb-4 border-b border-red-50 bg-red-50/30">
           <CardTitle className="text-[10px] font-display font-bold uppercase tracking-[0.3em] text-red-500/70 flex items-center gap-2">
             <AlertTriangle className="size-3.5" />
-            Danger Zone
+            Destructive_Actions
           </CardTitle>
         </CardHeader>
         <CardContent className="p-6 space-y-4">
           <div className="flex items-center justify-between">
             <div>
-              <h4 className="text-sm font-display font-bold text-[var(--isc-dark-sage)]">Archive Pipeline</h4>
-              <p className="text-[10px] text-[var(--isc-dark-sage)]/40 font-body">
-                Stop all processing and archive this pipeline. Can be restored later.
+              <h4 className="text-[11px] font-display font-bold text-[var(--isc-dark-sage)] uppercase tracking-widest">Archive Pipeline</h4>
+              <p className="text-[9px] text-[var(--isc-dark-sage)]/40 font-body mt-0.5">
+                Stop all processing and archive this pipeline.
               </p>
             </div>
-            <Button variant="outline" className="h-9 border-amber-300 text-amber-700 font-bold tracking-widest uppercase text-[9px] rounded-lg hover:bg-amber-50">
-              <Archive className="mr-1.5 size-3" />
+            <Button variant="outline" className="h-9 border-amber-200 text-amber-700 font-bold tracking-[0.2em] uppercase text-[9px] rounded-none hover:bg-amber-50">
+              <Archive className="mr-2 size-3" />
               Archive
             </Button>
           </div>
 
-          <div className="h-px bg-red-100" />
+          <div className="h-px bg-red-50" />
 
           <div className="flex items-center justify-between">
             <div>
-              <h4 className="text-sm font-display font-bold text-[var(--isc-dark-sage)]">Delete Pipeline</h4>
-              <p className="text-[10px] text-[var(--isc-dark-sage)]/40 font-body">
-                Permanently delete this pipeline and all its run history. This cannot be undone.
+              <h4 className="text-[11px] font-display font-bold text-red-600 uppercase tracking-widest">Delete Pipeline</h4>
+              <p className="text-[9px] text-[var(--isc-dark-sage)]/40 font-body mt-0.5">
+                Permanently delete this pipeline and all its history.
               </p>
             </div>
             <Button
               onClick={() => setDeleteConfirm(true)}
               variant="outline"
-              className="h-9 border-red-300 text-red-600 font-bold tracking-widest uppercase text-[9px] rounded-lg hover:bg-red-50"
+              className="h-9 border-red-200 text-red-600 font-bold tracking-[0.2em] uppercase text-[9px] rounded-none hover:bg-red-50"
             >
-              <Trash2 className="mr-1.5 size-3" />
+              <Trash2 className="mr-2 size-3" />
               Delete
             </Button>
           </div>
@@ -249,10 +246,10 @@ function SettingRow({ label, description, value }: {
   return (
     <div className="flex items-center justify-between gap-4 pb-4 border-b border-[var(--isc-dark-sage)]/5 last:border-0 last:pb-0">
       <div className="flex-1">
-        <h4 className="text-[11px] font-display font-bold text-[var(--isc-dark-sage)]">{label}</h4>
+        <h4 className="text-[10px] font-display font-bold text-[var(--isc-dark-sage)] uppercase tracking-wider">{label}</h4>
         <p className="text-[9px] text-[var(--isc-dark-sage)]/40 font-body mt-0.5">{description}</p>
       </div>
-      <Badge variant="outline" className="border-[var(--isc-dark-sage)]/10 text-[var(--isc-dark-sage)] font-mono text-[10px] shrink-0">
+      <Badge variant="outline" className="rounded-none border-[var(--isc-dark-sage)]/10 text-[var(--isc-dark-sage)] font-mono text-[9px] font-bold px-2 py-0.5 shrink-0">
         {value}
       </Badge>
     </div>
