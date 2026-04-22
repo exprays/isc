@@ -1,16 +1,39 @@
 "use client";
 
-import { useState, useEffect, useRef, useCallback } from "react";
+import { useState } from "react";
 import {
-  Waves, Gear, TreeStructure, Funnel, ChartLine,
-  Copy, CheckCircle, Eye, Pause, Play, ArrowsClockwise,
-  CaretDown, Terminal
-} from "@phosphor-icons/react";
+  Activity,
+  Settings,
+  GitBranch,
+  Filter,
+  BarChart3,
+  Copy,
+  Check,
+  Terminal,
+  Box,
+  Database,
+  ShieldCheck,
+  Zap,
+  X
+} from "lucide-react";
 import { SignalStreamView } from "./SignalStream";
 import { SignalConfigPanel } from "./SignalConfigPanel";
 import { SignalSchemasPanel } from "./SignalSchemasPanel";
 import { SignalRulesPanel } from "./SignalRulesPanel";
 import { SignalMetrics } from "./SignalMetrics";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent } from "@/components/ui/card";
+import {
+  Breadcrumb,
+  BreadcrumbItem,
+  BreadcrumbLink,
+  BreadcrumbList,
+  BreadcrumbPage,
+  BreadcrumbSeparator
+} from "@/components/ui/breadcrumb";
+import Link from "next/link";
+import { cn } from "@/lib/utils";
 
 type Signal = {
   id: string;
@@ -41,12 +64,12 @@ type Props = {
   totalSignals: number;
 };
 
-const TABS: { id: Tab; label: string; icon: typeof Waves; adminOnly?: boolean }[] = [
-  { id: "stream",  label: "Live_Stream", icon: Waves },
-  { id: "metrics", label: "Metrics",     icon: ChartLine },
-  { id: "schemas", label: "Schemas",     icon: TreeStructure },
-  { id: "rules",   label: "Rules",       icon: Funnel },
-  { id: "config",  label: "Config",      icon: Gear, adminOnly: true },
+const TABS: { id: Tab; label: string; icon: any; adminOnly?: boolean }[] = [
+  { id: "stream", label: "Live_Stream", icon: Activity },
+  { id: "metrics", label: "Metrics", icon: BarChart3 },
+  { id: "schemas", label: "Schemas", icon: GitBranch },
+  { id: "rules", label: "Rules", icon: Filter },
+  { id: "config", label: "Config", icon: Settings, adminOnly: true },
 ];
 
 export function SignalsDashboard({
@@ -68,59 +91,100 @@ export function SignalsDashboard({
   const visibleTabs = TABS.filter(t => !t.adminOnly || isAdmin);
 
   return (
-    <div className="space-y-0 animate-in fade-in duration-400 -m-8">
+    <div className="max-w-7xl mx-auto space-y-6 animate-in fade-in duration-500 px-4 md:px-0">
+      {/* Breadcrumbs */}
+      <Breadcrumb>
+        <BreadcrumbList>
+          <BreadcrumbItem>
+            <BreadcrumbLink>
+              <Link href="/dashboard" className="text-[10px] uppercase tracking-widest font-bold">Dashboard</Link>
+            </BreadcrumbLink>
+          </BreadcrumbItem>
+          <BreadcrumbSeparator />
+          <BreadcrumbItem>
+            <BreadcrumbLink>
+              <Link href={`/dashboard/${orgSlug}`} className="text-[10px] uppercase tracking-widest font-bold">{orgSlug}</Link>
+            </BreadcrumbLink>
+          </BreadcrumbItem>
+          <BreadcrumbSeparator />
+          <BreadcrumbItem>
+            <BreadcrumbLink>
+              <Link href={`/dashboard/${orgSlug}/${projectId}`} className="text-[10px] uppercase tracking-widest font-bold">{projectName}</Link>
+            </BreadcrumbLink>
+          </BreadcrumbItem>
+          <BreadcrumbSeparator />
+          <BreadcrumbItem>
+            <BreadcrumbPage className="text-[10px] uppercase tracking-widest font-bold text-[var(--isc-dark-sage)]">Signals</BreadcrumbPage>
+          </BreadcrumbItem>
+        </BreadcrumbList>
+      </Breadcrumb>
+
       {/* Page Header */}
-      <div className="bg-white border-b border-[var(--isc-dark-sage)]/5 px-8 pt-8 pb-0">
-        <div className="flex items-start justify-between mb-6">
-          <div>
-            <div className="text-[10px] font-bold text-[var(--isc-dark-sage)]/30 uppercase tracking-[0.3em] mb-2 font-display">
-              {projectName} / Signals
-            </div>
-            <h1 className="text-3xl font-display font-bold text-[var(--isc-dark-sage)] tracking-tight">
+      <div className="flex flex-col md:flex-row justify-between items-start md:items-end gap-6">
+        <div className="space-y-1">
+          <div className="flex items-center gap-3">
+            <Zap className="size-5 text-[var(--isc-dark-sage)]" />
+            <h1 className="text-3xl font-display font-bold text-[var(--isc-dark-sage)] tracking-tighter">
               Signal_Control_Plane
             </h1>
-            <p className="text-sm text-[var(--isc-dark-sage)]/50 mt-2 font-display">
-              Ingest, observe, configure, and govern your signal pipeline.
-            </p>
           </div>
-
-          <div className="flex items-center gap-3">
-            {/* Quick Stats */}
-            <div className="flex items-center gap-4 mr-4">
-              <QuickStat label="Signals" value={totalSignals.toLocaleString()} />
-              <QuickStat label="Schemas" value={schemaCount.toString()} />
-              <QuickStat label="Rules" value={ruleCount.toString()} />
-            </div>
-
-            {/* Ingest Key */}
-            <div className="bg-[var(--isc-canvas)] border border-[var(--isc-dark-sage)]/10 px-3 py-2 rounded flex items-center gap-2 relative">
-              <span className="text-[9px] text-[var(--isc-dark-sage)]/30 font-display font-bold tracking-widest">KEY:</span>
-              <code className="text-[11px] font-mono text-[var(--isc-dark-sage)]">{ingestKey.slice(0, 12)}...</code>
-              <button onClick={copyKey} className="text-[var(--isc-sage)] hover:text-[var(--isc-dark-sage)] transition-colors p-0.5" title="Copy ingest key">
-                {copied ? <CheckCircle size={14} weight="fill" /> : <Copy size={14} />}
-              </button>
-            </div>
-
-            {/* cURL Guide */}
-            <button
-              onClick={() => setShowCurl(!showCurl)}
-              className="p-2.5 bg-[var(--isc-dark-sage)] text-[var(--isc-sage)] rounded-lg hover:opacity-90 transition-all"
-              title="Quick start guide"
-            >
-              <Terminal size={16} weight="bold" />
-            </button>
-          </div>
+          <p className="text-[var(--isc-dark-sage)]/50 font-body text-xs max-w-xl uppercase tracking-widest font-bold">
+            Ingest, observe, configure, and govern your signal pipeline.
+          </p>
         </div>
 
-        {/* Quick Start Dropdown */}
-        {showCurl && (
-          <div className="mb-6 bg-[var(--isc-dark-sage)] rounded-lg p-5 animate-in slide-in-from-top-2 duration-200">
-            <div className="flex items-center justify-between mb-3">
-              <span className="text-[10px] font-display font-bold text-[var(--isc-sage)]/60 uppercase tracking-widest">Quick_Start / cURL</span>
-              <button onClick={() => setShowCurl(false)} className="text-[var(--isc-sage)]/40 hover:text-[var(--isc-sage)] transition-colors text-sm">✕</button>
+        <div className="flex items-center gap-4">
+          <div className="hidden lg:flex items-center gap-6 mr-4">
+            <QuickStat icon={<Box className="size-3" />} label="Signals" value={totalSignals.toLocaleString()} />
+            <QuickStat icon={<Database className="size-3" />} label="Schemas" value={schemaCount.toString()} />
+            <QuickStat icon={<ShieldCheck className="size-3" />} label="Rules" value={ruleCount.toString()} />
+          </div>
+
+          <div className="flex items-center gap-2">
+            <div className="bg-white border border-[var(--isc-dark-sage)]/20 px-3 py-1.5 rounded-sm flex items-center gap-3 shadow-sm group">
+              <span className="text-[9px] text-[var(--isc-dark-sage)]/30 font-display font-bold tracking-[0.2em] uppercase">Key</span>
+              <code className="text-[11px] font-mono font-bold text-[var(--isc-dark-sage)]">{ingestKey.slice(0, 8)}••••</code>
+              <Button
+                variant="ghost"
+                size="icon"
+                onClick={copyKey}
+                className="size-6 text-[var(--isc-dark-sage)]/40 hover:text-[var(--isc-dark-sage)] hover:bg-[var(--isc-canvas)] rounded-none transition-colors"
+              >
+                {copied ? <Check className="size-3 text-green-600" /> : <Copy className="size-3" />}
+              </Button>
             </div>
-            <pre className="text-[11px] font-mono text-[var(--isc-sage)] leading-relaxed overflow-x-auto">
-{`curl -X POST http://localhost:8081/v1/signals \\
+
+            <Button
+              variant="outline"
+              size="icon"
+              onClick={() => setShowCurl(!showCurl)}
+              className={cn(
+                "size-10 rounded-sm border-[var(--isc-dark-sage)]/20 transition-all shadow-sm",
+                showCurl ? "bg-[var(--isc-dark-sage)] text-[var(--isc-sage)] border-transparent" : "bg-white text-[var(--isc-dark-sage)] hover:bg-[var(--isc-canvas)]"
+              )}
+            >
+              <Terminal className="size-4" />
+            </Button>
+          </div>
+        </div>
+      </div>
+
+      {/* cURL Guide Dropdown */}
+      {showCurl && (
+        <Card className="bg-[var(--isc-dark-sage)] border-none shadow-xl rounded-sm overflow-hidden animate-in slide-in-from-top-2 duration-200">
+          <CardContent className="p-6">
+            <div className="flex items-center justify-between mb-4">
+              <div className="flex items-center gap-3">
+                <Terminal className="size-4 text-[var(--isc-sage)]" />
+                <span className="text-[10px] font-display font-bold text-[var(--isc-sage)] uppercase tracking-[0.3em]">Quick_Start / HTTP_INGEST</span>
+              </div>
+              <Button variant="ghost" size="icon" onClick={() => setShowCurl(false)} className="text-[var(--isc-sage)]/40 hover:text-[var(--isc-sage)] hover:bg-white/5 rounded-none size-6">
+                <X className="size-4" />
+              </Button>
+            </div>
+            <div className="bg-black/20 p-4 relative group border border-white/5">
+              <pre className="text-[11px] font-mono text-[var(--isc-sage)] leading-relaxed overflow-x-auto selection:bg-[var(--isc-sage)]/30">
+                {`curl -X POST https://api.isc.ai/v1/signals \\
   -H "X-ISC-Project-Key: ${ingestKey}" \\
   -H "Content-Type: application/json" \\
   -d '{
@@ -131,68 +195,76 @@ export function SignalsDashboard({
     "payload": { "key": "value" },
     "emitted_at": "${new Date().toISOString()}"
   }'`}
-            </pre>
-          </div>
-        )}
+              </pre>
+            </div>
+          </CardContent>
+        </Card>
+      )}
 
-        {/* Tab Navigation */}
-        <div className="flex gap-0 border-b-0">
+      {/* Main Content Tabs */}
+      <Tabs value={activeTab} onValueChange={(v) => setActiveTab(v as Tab)} className="w-full flex-1 flex flex-col overflow-hidden bg-isc-sage">
+        <TabsList className="bg-[var(--isc-canvas)]/50 h-auto p-1 flex gap-1 border border-[var(--isc-dark-sage)]/10 w-full justify-start rounded-none mb-6 shrink-0">
           {visibleTabs.map((tab) => {
             const Icon = tab.icon;
             const isActive = activeTab === tab.id;
             return (
-              <button
+              <TabsTrigger
                 key={tab.id}
-                onClick={() => setActiveTab(tab.id)}
-                className={`flex items-center gap-2 px-5 py-3 text-[11px] font-display font-bold uppercase tracking-widest transition-all relative ${
-                  isActive
-                    ? "text-[var(--isc-dark-sage)] bg-[var(--isc-canvas)]"
-                    : "text-[var(--isc-dark-sage)]/40 hover:text-[var(--isc-dark-sage)]/70 hover:bg-[var(--isc-canvas)]/50"
-                }`}
-              >
-                <Icon size={15} weight={isActive ? "fill" : "regular"} />
-                {tab.label}
-                {isActive && (
-                  <div className="absolute bottom-0 left-0 right-0 h-0.5 bg-[var(--isc-sage)]" />
+                value={tab.id}
+                className={cn(
+                  "flex items-center gap-2.5 px-6 py-2.5 text-[10px] font-display font-bold uppercase tracking-[0.2em] transition-all relative rounded-none border-none shadow-none",
+                  "data-[state=active]:bg-[var(--isc-sage)] data-[state=active]:text-[var(--isc-dark-sage)] data-[state=active]:shadow-sm",
+                  "text-[var(--isc-dark-sage)]/50 hover:text-[var(--isc-dark-sage)]"
                 )}
-              </button>
+              >
+                <Icon className={cn("size-3.5", isActive ? "text-[var(--isc-dark-sage)]" : "text-current")} />
+                {tab.label}
+              </TabsTrigger>
             );
           })}
-        </div>
-      </div>
+        </TabsList>
 
-      {/* Tab Content */}
-      <div className="p-8 min-h-[600px]">
-        {activeTab === "stream" && (
-          <div className="bg-white border border-[var(--isc-dark-sage)]/5 rounded-lg overflow-hidden" style={{ height: "calc(100vh - 320px)" }}>
-            <SignalStreamView projectId={projectId} orgId={orgId} />
-          </div>
-        )}
-        {activeTab === "metrics" && (
-          <SignalMetrics projectId={projectId} />
-        )}
-        {activeTab === "schemas" && (
-          <SignalSchemasPanel projectId={projectId} />
-        )}
-        {activeTab === "rules" && (
-          <SignalRulesPanel projectId={projectId} />
-        )}
-        {activeTab === "config" && (
-          <SignalConfigPanel
-            projectId={projectId}
-            onClose={() => setActiveTab("stream")}
-          />
-        )}
-      </div>
+        <div className="flex-1 animate-in fade-in slide-in-from-bottom-1 duration-300 min-h-0">
+          <TabsContent value="stream" className="m-0 focus-visible:ring-0 h-full">
+            <Card className="border border-[var(--isc-dark-sage)]/10 bg-white shadow-sm rounded-none overflow-hidden h-[calc(100vh-280px)]">
+              <SignalStreamView projectId={projectId} orgId={orgId} />
+            </Card>
+          </TabsContent>
+
+          <TabsContent value="metrics" className="m-0 focus-visible:ring-0">
+            <SignalMetrics projectId={projectId} />
+          </TabsContent>
+
+          <TabsContent value="schemas" className="m-0 focus-visible:ring-0">
+            <SignalSchemasPanel projectId={projectId} />
+          </TabsContent>
+
+          <TabsContent value="rules" className="m-0 focus-visible:ring-0">
+            <SignalRulesPanel projectId={projectId} />
+          </TabsContent>
+
+          <TabsContent value="config" className="m-0 focus-visible:ring-0">
+            <SignalConfigPanel
+              projectId={projectId}
+              onClose={() => setActiveTab("stream")}
+            />
+          </TabsContent>
+        </div>
+      </Tabs>
     </div>
   );
 }
 
-function QuickStat({ label, value }: { label: string; value: string }) {
+function QuickStat({ icon, label, value }: { icon: any; label: string; value: string }) {
   return (
-    <div className="text-right">
-      <div className="text-sm font-display font-bold text-[var(--isc-dark-sage)] tracking-tight">{value}</div>
-      <div className="text-[8px] font-display font-bold text-[var(--isc-dark-sage)]/30 uppercase tracking-widest">{label}</div>
+    <div className="flex items-center gap-2.5">
+      <div className="text-[var(--isc-dark-sage)]/20">
+        {icon}
+      </div>
+      <div>
+        <div className="text-[13px] font-display font-bold text-[var(--isc-dark-sage)] tracking-tight leading-none mb-1">{value}</div>
+        <div className="text-[8px] font-display font-bold text-[var(--isc-dark-sage)]/30 uppercase tracking-[0.2em]">{label}</div>
+      </div>
     </div>
   );
 }
