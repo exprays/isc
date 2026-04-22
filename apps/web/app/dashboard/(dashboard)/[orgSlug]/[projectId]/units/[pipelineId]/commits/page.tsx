@@ -48,7 +48,7 @@ export default function PipelineCommitsPage() {
   }
 
   return (
-    <div className="max-w-4xl mx-auto space-y-8 pb-20 animate-in fade-in duration-500">
+    <div className="-m-8 p-10 min-h-screen bg-white animate-in fade-in duration-500 flex flex-col space-y-8">
       {/* Header */}
       <section className="space-y-3">
         <Link

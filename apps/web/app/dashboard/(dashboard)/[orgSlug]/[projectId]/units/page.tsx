@@ -15,6 +15,8 @@ import {
   XCircle,
   Pause,
   BarChart3,
+  History,
+  Settings,
 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -120,14 +122,10 @@ export default async function UnitsPage(props: {
               const nodeCount = Array.isArray((pipeline.graph as any)?.nodes) ? (pipeline.graph as any).nodes.length : 0;
 
               return (
-                <Link
-                  key={pipeline.id}
-                  href={`/dashboard/${orgSlug}/${projectId}/units/${pipeline.id}`}
-                  className="group block"
-                >
+                <div key={pipeline.id} className="group block">
                   <Card className="rounded-none border border-[var(--isc-dark-sage)]/10 bg-white shadow-sm hover:shadow-md transition-all relative overflow-hidden">
                     <CardContent className="p-4">
-                      <div className="space-y-4">
+                      <Link href={`/dashboard/${orgSlug}/${projectId}/units/${pipeline.id}`} className="space-y-4 block">
                         <div className="flex items-start justify-between">
                           <div className="flex items-center gap-3">
                             <div className="size-10 rounded-none bg-[var(--isc-canvas)] flex items-center justify-center shrink-0 border border-[var(--isc-dark-sage)]/5">
@@ -147,7 +145,7 @@ export default async function UnitsPage(props: {
 
                         <div className="grid grid-cols-3 gap-2 border-t border-b border-[var(--isc-dark-sage)]/5 py-3">
                           <StatItem label="Nodes" value={nodeCount.toString()} />
-                          <StatItem label="Ver" value={`v${pipeline.version}`} />
+                          <StatItem label="Version" value={`v${pipeline.version}`} />
                           <StatItem label="Runs" value={pipeline._count.runs.toLocaleString()} />
                         </div>
 
@@ -169,10 +167,35 @@ export default async function UnitsPage(props: {
                           )}
                           <ArrowRight className="size-3 text-[var(--isc-dark-sage)]/20 group-hover:text-[var(--isc-sage)] transition-all transform group-hover:translate-x-1" />
                         </div>
+                      </Link>
+
+                      {/* Quick Actions */}
+                      <div className="flex items-center gap-1.5 pt-3 mt-4 border-t border-[var(--isc-dark-sage)]/5">
+                        <Link
+                          href={`/dashboard/${orgSlug}/${projectId}/units/${pipeline.id}/runs`}
+                          className="flex items-center gap-1.5 px-2 py-1 rounded-sm bg-[var(--isc-canvas)] hover:bg-[var(--isc-sage)]/20 text-[8px] font-bold text-[var(--isc-dark-sage)]/40 hover:text-[var(--isc-dark-sage)] uppercase tracking-widest transition-colors"
+                        >
+                          <BarChart3 className="size-3" />
+                          Runs
+                        </Link>
+                        <Link
+                          href={`/dashboard/${orgSlug}/${projectId}/units/${pipeline.id}/commits`}
+                          className="flex items-center gap-1.5 px-2 py-1 rounded-sm bg-[var(--isc-canvas)] hover:bg-[var(--isc-sage)]/20 text-[8px] font-bold text-[var(--isc-dark-sage)]/40 hover:text-[var(--isc-dark-sage)] uppercase tracking-widest transition-colors"
+                        >
+                          <History className="size-3" />
+                          History
+                        </Link>
+                        <Link
+                          href={`/dashboard/${orgSlug}/${projectId}/units/${pipeline.id}/settings`}
+                          className="flex items-center gap-1.5 px-2 py-1 rounded-sm bg-[var(--isc-canvas)] hover:bg-[var(--isc-sage)]/20 text-[8px] font-bold text-[var(--isc-dark-sage)]/40 hover:text-[var(--isc-dark-sage)] uppercase tracking-widest transition-colors"
+                        >
+                          <Settings className="size-3" />
+                          Settings
+                        </Link>
                       </div>
                     </CardContent>
                   </Card>
-                </Link>
+                </div>
               );
             })}
           </div>

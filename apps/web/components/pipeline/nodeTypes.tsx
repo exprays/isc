@@ -40,7 +40,9 @@ function UnitNode({ data, selected }: NodeProps) {
       position: "relative",
     }}>
       <Handle type="target" position={Position.Left}
-        style={{ background: color, width: 8, height: 8, border: "2px solid #fff" }} />
+        style={{ background: color, width: 8, height: 8, border: "2px solid #fff" }}>
+        <span style={{ position: "absolute", left: "12px", top: "50%", transform: "translateY(-50%)", fontSize: "7px", color: "var(--isc-dark-sage)", opacity: 0.4, fontWeight: "bold", textTransform: "uppercase", pointerEvents: "none" }}>in</span>
+      </Handle>
 
       <div style={{ display: "flex", alignItems: "center", gap: "6px", marginBottom: "4px" }}>
         <span style={{ color, fontSize: "1rem", display: "inline-flex" }}>
@@ -57,19 +59,27 @@ function UnitNode({ data, selected }: NodeProps) {
 
       {/* Default output handle */}
       <Handle type="source" position={Position.Right} id="default"
-        style={{ background: color, width: 8, height: 8, border: "2px solid #fff", top: "35%" }} />
+        style={{ background: color, width: 8, height: 8, border: "2px solid #fff", top: "35%" }}>
+        <span style={{ position: "absolute", right: "12px", top: "50%", transform: "translateY(-50%)", fontSize: "7px", color: "var(--isc-dark-sage)", opacity: 0.4, fontWeight: "bold", textTransform: "uppercase", pointerEvents: "none" }}>out</span>
+      </Handle>
 
       {/* on_error handle */}
       <Handle type="source" position={Position.Right} id="on_error"
-        style={{ background: "#FF4D1C", width: 8, height: 8, border: "2px solid #fff", top: "65%" }} />
+        style={{ background: "#FF4D1C", width: 8, height: 8, border: "2px solid #fff", top: "65%" }}>
+        <span style={{ position: "absolute", right: "12px", top: "50%", transform: "translateY(-50%)", fontSize: "7px", color: "#FF4D1C", opacity: 0.6, fontWeight: "bold", textTransform: "uppercase", pointerEvents: "none" }}>err</span>
+      </Handle>
 
       {/* Branch true/false handles */}
       {data.type === "branch" && (
         <>
           <Handle type="source" position={Position.Bottom} id="true"
-            style={{ background: "#B8C97A", width: 8, height: 8, border: "2px solid #fff", left: "35%" }} />
+            style={{ background: "#B8C97A", width: 8, height: 8, border: "2px solid #fff", left: "35%" }}>
+            <span style={{ position: "absolute", bottom: "10px", left: "50%", transform: "translateX(-50%)", fontSize: "6px", color: "#B8C97A", opacity: 0.8, fontWeight: "bold", textTransform: "uppercase", pointerEvents: "none" }}>true</span>
+          </Handle>
           <Handle type="source" position={Position.Bottom} id="false"
-            style={{ background: "#FF4D1C", width: 8, height: 8, border: "2px solid #fff", left: "65%" }} />
+            style={{ background: "#FF4D1C", width: 8, height: 8, border: "2px solid #fff", left: "65%" }}>
+            <span style={{ position: "absolute", bottom: "10px", left: "50%", transform: "translateX(-50%)", fontSize: "6px", color: "#FF4D1C", opacity: 0.8, fontWeight: "bold", textTransform: "uppercase", pointerEvents: "none" }}>false</span>
+          </Handle>
         </>
       )}
     </div>

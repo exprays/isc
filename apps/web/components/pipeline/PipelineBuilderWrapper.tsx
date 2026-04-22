@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useCallback, useRef, useEffect } from "react";
+import { useRouter } from "next/navigation";
 import ReactFlow, {
   addEdge,
   useNodesState,
@@ -150,6 +151,8 @@ export function PipelineBuilderWrapper({
     [dragType, rfInstance, markDirty],
   );
 
+  const router = useRouter();
+
   async function save(manual: boolean) {
     if (!dirty && !manual) return;
     setSaving(true);
@@ -157,7 +160,7 @@ export function PipelineBuilderWrapper({
 
     const graph = { nodes, edges };
     try {
-      await fetch(
+      const res = await fetch(
         `/api/orgs/${orgSlug}/projects/${projectId}/pipelines/${pipelineId}`,
         {
           method: "PUT",
@@ -168,9 +171,18 @@ export function PipelineBuilderWrapper({
           }),
         },
       );
-      setDirty(false);
-      setSaveStatus("saved");
-      setLastSaved(new Date());
+      
+      const data = await res.json();
+      if (data.ok) {
+        setDirty(false);
+        setSaveStatus("saved");
+        setLastSaved(new Date());
+        if (data.data?.changed) {
+          router.refresh();
+        }
+      } else {
+        setSaveStatus("unsaved");
+      }
     } catch {
       setSaveStatus("unsaved");
     } finally {

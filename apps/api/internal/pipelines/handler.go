@@ -1,6 +1,7 @@
 package pipelines
 
 import (
+	"bytes"
 	"context"
 	"encoding/json"
 	"net/http"
@@ -123,9 +124,22 @@ func (h *Handler) Update(w http.ResponseWriter, r *http.Request) {
 	// Get current version
 	var currentVersion int
 	var currentGraph []byte
-	h.db.QueryRow(context.Background(), `
+	err := h.db.QueryRow(context.Background(), `
 		SELECT version, graph FROM "Pipeline" WHERE id = $1
 	`, pipelineID).Scan(&currentVersion, &currentGraph)
+	if err != nil {
+		writeError(w, http.StatusNotFound, "pipeline not found")
+		return
+	}
+
+	// Check if graph changed
+	if bytes.Equal(currentGraph, graphJSON) {
+		writeJSON(w, http.StatusOK, map[string]interface{}{
+			"ok":   true,
+			"data": map[string]interface{}{"version": currentVersion, "changed": false},
+		})
+		return
+	}
 
 	newVersion := currentVersion + 1
 
@@ -135,7 +149,14 @@ func (h *Handler) Update(w http.ResponseWriter, r *http.Request) {
 		"after":  json.RawMessage(graphJSON),
 	})
 
-	_, err := h.db.Exec(context.Background(), `
+	tx, err := h.db.Begin(context.Background())
+	if err != nil {
+		writeError(w, http.StatusInternalServerError, "transaction failed")
+		return
+	}
+	defer tx.Rollback(context.Background())
+
+	_, err = tx.Exec(context.Background(), `
 		UPDATE "Pipeline" SET graph = $1::json, version = $2 WHERE id = $3
 	`, string(graphJSON), newVersion, pipelineID)
 	if err != nil {
@@ -148,14 +169,24 @@ func (h *Handler) Update(w http.ResponseWriter, r *http.Request) {
 	if authorID == "" {
 		authorID = "system"
 	}
-	h.db.Exec(context.Background(), `
-		INSERT INTO "PipelineCommit" ("pipelineId", version, diff::json, message, "authorId")
-		VALUES ($1, $2, $3, $4, $5)
-	`, pipelineID, newVersion, string(diff), req.Message, authorID)
+	commitID := uuid.NewString()
+	_, err = tx.Exec(context.Background(), `
+		INSERT INTO "PipelineCommit" (id, "pipelineId", version, diff, message, "authorId")
+		VALUES ($1, $2, $3, $4::json, $5, $6)
+	`, commitID, pipelineID, newVersion, string(diff), req.Message, authorID)
+	if err != nil {
+		writeError(w, http.StatusInternalServerError, "commit storage failed: "+err.Error())
+		return
+	}
+
+	if err := tx.Commit(context.Background()); err != nil {
+		writeError(w, http.StatusInternalServerError, "commit failed")
+		return
+	}
 
 	writeJSON(w, http.StatusOK, map[string]interface{}{
 		"ok":   true,
-		"data": map[string]interface{}{"version": newVersion},
+		"data": map[string]interface{}{"version": newVersion, "changed": true},
 	})
 }
 
