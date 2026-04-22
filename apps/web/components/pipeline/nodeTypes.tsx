@@ -27,7 +27,9 @@ function UnitNode({ data, selected }: NodeProps) {
   return (
     <div style={{
       background: selected ? "#fff" : "var(--isc-surface)",
-      border: `2px solid ${selected ? color : "rgba(184,201,122,0.4)"}`,
+      borderTop: `2px solid ${selected ? color : "rgba(184,201,122,0.4)"}`,
+      borderRight: `2px solid ${selected ? color : "rgba(184,201,122,0.4)"}`,
+      borderBottom: `2px solid ${selected ? color : "rgba(184,201,122,0.4)"}`,
       borderLeft: `4px solid ${color}`,
       padding: "10px 14px",
       minWidth: "160px",

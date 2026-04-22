@@ -4,6 +4,7 @@ import (
 	"context"
 	"net/http"
 	"os"
+	"time"
 
 	"github.com/go-chi/chi/v5"
 	"github.com/go-chi/chi/v5/middleware"
@@ -13,9 +14,9 @@ import (
 	"github.com/rs/zerolog"
 	"github.com/rs/zerolog/log"
 
-	"isc.dev/websocket-hub/internal/hub"
 	"isc.dev/sdk-go/ratelimit"
 	"isc.dev/sdk-go/tracing"
+	"isc.dev/websocket-hub/internal/hub"
 )
 
 func main() {
@@ -28,11 +29,29 @@ func main() {
 		log.Fatal().Err(err).Msg("postgres connect failed")
 	}
 
-	opt, err := redis.ParseURL(os.Getenv("REDIS_URL"))
-	if err != nil {
-		log.Fatal().Err(err).Msg("redis url invalid")
+	var rdb *redis.Client
+	if redisURL := os.Getenv("REDIS_URL"); redisURL != "" {
+		opt, err := redis.ParseURL(redisURL)
+		if err != nil {
+			log.Warn().Err(err).Msg("redis url invalid, using default localhost:6379")
+			rdb = redis.NewClient(&redis.Options{Addr: "localhost:6379"})
+		} else {
+			rdb = redis.NewClient(opt)
+		}
+	} else {
+		log.Warn().Msg("REDIS_URL not set, using default localhost:6379")
+		rdb = redis.NewClient(&redis.Options{Addr: "localhost:6379"})
 	}
-	rdb := redis.NewClient(opt)
+
+	if rdb != nil {
+		ctx, cancel := context.WithTimeout(context.Background(), 500*time.Millisecond)
+		defer cancel()
+		if err := rdb.Ping(ctx).Err(); err != nil {
+			log.Warn().Err(err).Msg("redis ping failed")
+			// We don't set rdb = nil here as websocket-hub might need it for realtime features
+			// and might recover later, but we log the failure.
+		}
+	}
 
 	shutdown, err := tracing.Init(context.Background(), "websocket-hub")
 	if err != nil {

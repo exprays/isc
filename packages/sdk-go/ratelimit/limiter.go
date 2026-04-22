@@ -108,6 +108,10 @@ func (l *Limiter) Middleware(keyFn func(r *http.Request) string) func(http.Handl
 // slidingWindow implements a Redis sliding window counter.
 // Returns: allowed, remaining, resetUnix, error
 func (l *Limiter) slidingWindow(ctx context.Context, key, endpoint string, max int, window time.Duration) (bool, int, int64, error) {
+	if l.rdb == nil {
+		return true, max, time.Now().Add(window).Unix(), nil
+	}
+
 	now := time.Now()
 	windowStart := now.Add(-window)
 	redisKey := fmt.Sprintf("rl:%s:%s", endpoint, key)

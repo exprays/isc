@@ -2,10 +2,17 @@ package middleware
 
 import (
 	"context"
+	"crypto/ecdsa"
+	"crypto/elliptic"
+	"encoding/base64"
+	"encoding/json"
+	"fmt"
+	"math/big"
 	"net/http"
 	"strings"
 
 	"github.com/golang-jwt/jwt/v5"
+	"github.com/rs/zerolog/log"
 )
 
 type contextKey string
@@ -37,12 +44,56 @@ func SupabaseJWT(secret string) func(http.Handler) http.Handler {
 
 			tokenStr := strings.TrimPrefix(authHeader, "Bearer ")
 			token, err := jwt.Parse(tokenStr, func(t *jwt.Token) (interface{}, error) {
-				if _, ok := t.Method.(*jwt.SigningMethodHMAC); !ok {
-					return nil, jwt.ErrSignatureInvalid
+				alg := t.Method.Alg()
+				log.Info().Str("alg", alg).Msg("verifying token algorithm")
+
+				// Support HMAC (Legacy)
+				if _, ok := t.Method.(*jwt.SigningMethodHMAC); ok {
+					// Supabase secrets are often base64 encoded
+					if decoded, err := base64.StdEncoding.DecodeString(secret); err == nil {
+						return decoded, nil
+					}
+					return []byte(secret), nil
 				}
-				return []byte(secret), nil
+				// Support ECDSA (Newer)
+				if _, ok := t.Method.(*jwt.SigningMethodECDSA); ok {
+					if strings.HasPrefix(strings.TrimSpace(secret), "{") {
+						var jwk struct {
+							X   string `json:"x"`
+							Y   string `json:"y"`
+							Crv string `json:"crv"`
+						}
+						if err := json.Unmarshal([]byte(secret), &jwk); err == nil {
+							// Decode base64url coordinates
+							xb, _ := base64.RawURLEncoding.DecodeString(jwk.X)
+							yb, _ := base64.RawURLEncoding.DecodeString(jwk.Y)
+							
+							pubKey := &ecdsa.PublicKey{
+								Curve: elliptic.P256(),
+								X:     new(big.Int).SetBytes(xb),
+								Y:     new(big.Int).SetBytes(yb),
+							}
+							return pubKey, nil
+						}
+					}
+					
+					keyBytes := []byte(secret)
+					if !strings.Contains(secret, "-----BEGIN PUBLIC KEY-----") {
+						cleanSecret := strings.ReplaceAll(secret, "\n", "")
+						cleanSecret = strings.ReplaceAll(cleanSecret, "\r", "")
+						keyBytes = []byte("-----BEGIN PUBLIC KEY-----\n" + cleanSecret + "\n-----END PUBLIC KEY-----")
+					}
+					return jwt.ParseECPublicKeyFromPEM(keyBytes)
+				}
+				return nil, fmt.Errorf("unexpected signing method: %v", t.Header["alg"])
 			})
-			if err != nil || !token.Valid {
+			if err != nil {
+				log.Error().Err(err).Msg("JWT parse failed")
+				http.Error(w, "unauthorized", http.StatusUnauthorized)
+				return
+			}
+			if !token.Valid {
+				log.Error().Msg("JWT token invalid")
 				http.Error(w, "unauthorized", http.StatusUnauthorized)
 				return
 			}
@@ -53,13 +104,20 @@ func SupabaseJWT(secret string) func(http.Handler) http.Handler {
 				return
 			}
 
-			sc := SupabaseClaims{
-				Sub:   claims["sub"].(string),
-				Email: claims["email"].(string),
-				Role:  claims["role"].(string),
+			sc := SupabaseClaims{}
+			if sub, ok := claims["sub"].(string); ok {
+				sc.Sub = sub
+			}
+			if email, ok := claims["email"].(string); ok {
+				sc.Email = email
+			}
+			if role, ok := claims["role"].(string); ok {
+				sc.Role = role
 			}
 
+			// Also set user_id for handlers that might expect it
 			ctx := context.WithValue(r.Context(), ClaimsKey, sc)
+			ctx = context.WithValue(ctx, "user_id", sc.Sub)
 			next.ServeHTTP(w, r.WithContext(ctx))
 		})
 	}

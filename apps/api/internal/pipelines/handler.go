@@ -8,7 +8,9 @@ import (
 	"time"
 
 	"github.com/go-chi/chi/v5"
+	"github.com/google/uuid"
 	"github.com/jackc/pgx/v5/pgxpool"
+	"github.com/rs/zerolog/log"
 )
 
 type Handler struct{ db *pgxpool.Pool }
@@ -41,16 +43,23 @@ func (h *Handler) Create(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	graphJSON, _ := json.Marshal(req.Graph)
+	var graphJSON []byte
+	if s, ok := req.Graph.(string); ok {
+		graphJSON = []byte(s)
+	} else {
+		graphJSON, _ = json.Marshal(req.Graph)
+	}
+	log.Info().Str("graph", string(graphJSON)).Msg("creating pipeline with graph")
 
-	var id string
+	id := uuid.NewString()
 	err := h.db.QueryRow(context.Background(), `
-		INSERT INTO "Pipeline" (name, graph, "projectId", status)
-		VALUES ($1, $2, $3, 'DRAFT')
+		INSERT INTO "Pipeline" (id, name, graph, "projectId", status)
+		VALUES ($1, $2, $3::json, $4, 'DRAFT')
 		RETURNING id
-	`, req.Name, graphJSON, projectID).Scan(&id)
+	`, id, req.Name, string(graphJSON), projectID).Scan(&id)
 	if err != nil {
-		writeError(w, http.StatusInternalServerError, "create failed")
+		log.Error().Err(err).Msg("pipeline create failed in database")
+		writeError(w, http.StatusInternalServerError, "create failed: " + err.Error())
 		return
 	}
 
@@ -104,7 +113,12 @@ func (h *Handler) Update(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	graphJSON, _ := json.Marshal(req.Graph)
+	var graphJSON []byte
+	if s, ok := req.Graph.(string); ok {
+		graphJSON = []byte(s)
+	} else {
+		graphJSON, _ = json.Marshal(req.Graph)
+	}
 
 	// Get current version
 	var currentVersion int
@@ -122,8 +136,8 @@ func (h *Handler) Update(w http.ResponseWriter, r *http.Request) {
 	})
 
 	_, err := h.db.Exec(context.Background(), `
-		UPDATE "Pipeline" SET graph = $1, version = $2 WHERE id = $3
-	`, graphJSON, newVersion, pipelineID)
+		UPDATE "Pipeline" SET graph = $1::json, version = $2 WHERE id = $3
+	`, string(graphJSON), newVersion, pipelineID)
 	if err != nil {
 		writeError(w, http.StatusInternalServerError, "update failed")
 		return
@@ -135,9 +149,9 @@ func (h *Handler) Update(w http.ResponseWriter, r *http.Request) {
 		authorID = "system"
 	}
 	h.db.Exec(context.Background(), `
-		INSERT INTO "PipelineCommit" ("pipelineId", version, diff, message, "authorId")
+		INSERT INTO "PipelineCommit" ("pipelineId", version, diff::json, message, "authorId")
 		VALUES ($1, $2, $3, $4, $5)
-	`, pipelineID, newVersion, diff, req.Message, authorID)
+	`, pipelineID, newVersion, string(diff), req.Message, authorID)
 
 	writeJSON(w, http.StatusOK, map[string]interface{}{
 		"ok":   true,
