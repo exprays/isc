@@ -7,6 +7,7 @@ import ReactFlow, {
   useEdgesState,
   Controls,
   Background,
+  BackgroundVariant,
   type Connection,
   type Edge,
   type Node,
@@ -305,7 +306,7 @@ export function PipelineBuilderWrapper({
               className="!rounded-lg !border-[var(--isc-dark-sage)]/10 !shadow-lg"
               style={{ fontFamily: "var(--font-display)" }}
             />
-            <Background color="rgba(184,201,122,0.12)" gap={16} />
+            <Background variant={BackgroundVariant.Dots} color="rgba(184,201,122,0.15)" gap={20} />
           </ReactFlow>
         </div>
 

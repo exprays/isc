@@ -33,7 +33,7 @@ export default async function PipelineDetailPage(props: {
   const graph = pipeline.graph as { nodes: any[]; edges: any[] } | null;
 
   return (
-    <div className="flex flex-col h-[calc(100vh-4rem)] -m-8">
+    <div className="flex flex-col h-screen -m-8 overflow-hidden">
       {/* Top Navigation Bar */}
       <div className="flex items-center justify-between px-6 py-3 border-b border-[var(--isc-dark-sage)]/10 bg-white/80 backdrop-blur-sm flex-shrink-0">
         <div className="flex items-center gap-4">

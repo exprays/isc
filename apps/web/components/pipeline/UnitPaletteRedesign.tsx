@@ -31,7 +31,7 @@ export function UnitPaletteRedesign({ onDragStart }: Props) {
 
   return (
     <>
-      <div className="w-52 border-r border-[var(--isc-dark-sage)]/5 bg-white flex flex-col flex-shrink-0">
+    <div className="w-52 h-full border-r border-[var(--isc-dark-sage)]/5 bg-white flex flex-col flex-shrink-0">
         {/* Header */}
         <div className="px-3 py-3 border-b border-[var(--isc-dark-sage)]/5">
           <div className="text-[9px] font-display font-bold uppercase tracking-[0.2em] text-[var(--isc-dark-sage)]/40 mb-2">
