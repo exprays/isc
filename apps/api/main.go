@@ -39,9 +39,19 @@ func main() {
 		log.Fatal().Err(err).Msg("postgres connect failed")
 	}
 
-	rdb := redis.NewClient(&redis.Options{
-		Addr: os.Getenv("REDIS_URL"),
-	})
+	var rdb *redis.Client
+	if redisURL := os.Getenv("REDIS_URL"); redisURL != "" {
+		opt, err := redis.ParseURL(redisURL)
+		if err != nil {
+			log.Warn().Err(err).Msg("redis url invalid, rate limiting disabled")
+			rdb = redis.NewClient(&redis.Options{Addr: "localhost:6379"})
+		} else {
+			rdb = redis.NewClient(opt)
+		}
+	} else {
+		log.Warn().Msg("REDIS_URL not set, rate limiting disabled")
+		rdb = redis.NewClient(&redis.Options{Addr: "localhost:6379"})
+	}
 
 	shutdown, err := tracing.Init(context.Background(), "api-gateway")
 	if err != nil {
