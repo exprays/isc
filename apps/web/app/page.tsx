@@ -583,7 +583,7 @@ assertions:
 
                 <div>
                   <div className="font-display font-black text-7xl text-[var(--isc-sage)]/10 mb-8">02</div>
-                  <h3 className="text-5xl md:text-7xl font-display font-black text-[var(--isc-sage)] uppercase tracking-tighter leading-[0.8] mb-8">
+                  <h3 className="text-4xl md:text-5xl font-display font-black text-[var(--isc-sage)] uppercase tracking-tighter leading-[0.85] mb-8">
                     RESOLVE <br /> CAUSALITY <br /> AT SCALE
                   </h3>
                 </div>
@@ -674,6 +674,165 @@ assertions:
             </div>
           </div>
         </section>
+        {/* Pricing Section */}
+        <section className="bg-[var(--isc-dark-sage)] font-display">
+          {/* Pricing Header */}
+          <div className="bg-[var(--isc-canvas)] text-[var(--isc-dark-sage)] border-y border-[var(--isc-dark-sage)]">
+            <div className="max-w-[1600px] mx-auto px-6 py-24">
+              <div className="flex justify-between items-start mb-16 opacity-60">
+                <div className="text-xs font-bold uppercase tracking-widest">05 // PRICING_TIERS</div>
+                <div className="text-xs font-bold uppercase tracking-widest">SCALE_YOUR_IMPACT</div>
+              </div>
+              <h2 className="text-[10vw] md:text-[8rem] font-bold tracking-tighter leading-[0.8] uppercase mb-8">
+                SELECT <br /> YOUR SCALE
+              </h2>
+            </div>
+          </div>
+
+          <div className="max-w-[1600px] mx-auto grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-[2px] bg-[var(--isc-dark-sage)]/20 border-b border-[var(--isc-dark-sage)]">
+            {/* FREE Tier */}
+            <div className="bg-[var(--isc-canvas)] p-10 min-h-[580px] flex flex-col justify-between group">
+              <div>
+                <div className="text-[10px] font-bold uppercase tracking-[0.2em] opacity-40 mb-12">TIER_01 // HOBBY</div>
+                <h3 className="text-4xl font-black text-[var(--isc-dark-sage)] tracking-tighter uppercase mb-2">₹0</h3>
+                <div className="text-sm font-bold text-[var(--isc-dark-sage)] opacity-60 mb-12">FOR SMALL PROJECTS</div>
+                
+                <ul className="space-y-5">
+                  <li className="flex items-center gap-3 text-[11px] font-bold uppercase tracking-wide">
+                    <div className="w-1.5 h-1.5 bg-[var(--isc-dark-sage)]" />
+                    10,000 Signals / mo
+                  </li>
+                  <li className="flex items-center gap-3 text-[11px] font-bold uppercase tracking-wide">
+                    <div className="w-1.5 h-1.5 bg-[var(--isc-dark-sage)]" />
+                    7 Day Retention
+                  </li>
+                  <li className="flex items-center gap-3 text-[11px] font-bold uppercase tracking-wide">
+                    <div className="w-1.5 h-1.5 bg-[var(--isc-dark-sage)]" />
+                    Signals Only
+                  </li>
+                  <li className="flex items-center gap-3 text-[11px] font-bold uppercase tracking-wide">
+                    <div className="w-1.5 h-1.5 bg-[var(--isc-dark-sage)]" />
+                    Community Support
+                  </li>
+                </ul>
+              </div>
+              
+              <Link href="/sign-up" className="w-full py-5 border border-[var(--isc-dark-sage)] text-center text-[10px] font-bold uppercase tracking-widest hover:bg-[var(--isc-dark-sage)] hover:text-[var(--isc-sage)] transition-colors">
+                Initialize()
+              </Link>
+            </div>
+
+            {/* BUILDER Tier */}
+            <div className="bg-[var(--isc-canvas)] p-10 min-h-[580px] flex flex-col justify-between group border-l border-[var(--isc-dark-sage)]/20">
+              <div>
+                <div className="text-[10px] font-bold uppercase tracking-[0.2em] opacity-40 mb-12">TIER_02 // BUILDER</div>
+                <h3 className="text-4xl font-black text-[var(--isc-dark-sage)] tracking-tighter uppercase mb-2">₹3,999<span className="text-base opacity-40">/MO</span></h3>
+                <div className="text-sm font-bold text-[var(--isc-dark-sage)] opacity-60 mb-12">FOR GROWING TEAMS</div>
+                
+                <ul className="space-y-5">
+                  <li className="flex items-center gap-3 text-[11px] font-bold uppercase tracking-wide">
+                    <div className="w-1.5 h-1.5 bg-[var(--isc-dark-sage)]" />
+                    1,000,000 Signals / mo
+                  </li>
+                  <li className="flex items-center gap-3 text-[11px] font-bold uppercase tracking-wide">
+                    <div className="w-1.5 h-1.5 bg-[var(--isc-dark-sage)]" />
+                    30 Day Retention
+                  </li>
+                  <li className="flex items-center gap-3 text-[11px] font-bold uppercase tracking-wide">
+                    <div className="w-1.5 h-1.5 bg-[var(--isc-dark-sage)]" />
+                    Signals + Integration
+                  </li>
+                  <li className="flex items-center gap-3 text-[11px] font-bold uppercase tracking-wide">
+                    <div className="w-1.5 h-1.5 bg-[var(--isc-dark-sage)]" />
+                    5 Data Sources
+                  </li>
+                </ul>
+              </div>
+              
+              <Link href="/sign-up" className="w-full py-5 border border-[var(--isc-dark-sage)] text-center text-[10px] font-bold uppercase tracking-widest hover:bg-[var(--isc-dark-sage)] hover:text-[var(--isc-sage)] transition-colors">
+                Select_Plan()
+              </Link>
+            </div>
+
+            {/* SCALE Tier - Featured */}
+            <div className="bg-[var(--isc-sage)] p-10 min-h-[580px] flex flex-col justify-between group shadow-2xl relative z-10">
+              <div className="absolute top-0 right-0 p-6">
+                <div className="text-[9px] font-bold font-display text-[var(--isc-dark-sage)] uppercase tracking-[0.2em] border border-[var(--isc-dark-sage)] px-2 py-1">
+                  BEST_VALUE
+                </div>
+              </div>
+              
+              <div>
+                <div className="text-[10px] font-bold uppercase tracking-[0.2em] opacity-40 mb-12">TIER_03 // SCALE</div>
+                <h3 className="text-4xl font-black text-[var(--isc-dark-sage)] tracking-tighter uppercase mb-2">₹14,999<span className="text-base opacity-40">/MO</span></h3>
+                <div className="text-sm font-bold text-[var(--isc-dark-sage)] opacity-60 mb-12">FOR FULL PRODUCTS</div>
+                
+                <ul className="space-y-5 text-[var(--isc-dark-sage)]">
+                  <li className="flex items-center gap-3 text-[11px] font-bold uppercase tracking-wide font-black">
+                    <div className="w-1.5 h-1.5 bg-[var(--isc-dark-sage)]" />
+                    10,000,000 Signals / mo
+                  </li>
+                  <li className="flex items-center gap-3 text-[11px] font-bold uppercase tracking-wide">
+                    <div className="w-1.5 h-1.5 bg-[var(--isc-dark-sage)]" />
+                    90 Day Retention
+                  </li>
+                  <li className="flex items-center gap-3 text-[11px] font-bold uppercase tracking-wide">
+                    <div className="w-1.5 h-1.5 bg-[var(--isc-dark-sage)]" />
+                    ALL ISC PRODUCTS
+                  </li>
+                  <li className="flex items-center gap-3 text-[11px] font-bold uppercase tracking-wide">
+                    <div className="w-1.5 h-1.5 bg-[var(--isc-dark-sage)]" />
+                    Priority Support
+                  </li>
+                </ul>
+              </div>
+              
+              <Link href="/sign-up" className="w-full py-5 bg-[var(--isc-dark-sage)] text-[var(--isc-sage)] text-center text-[10px] font-bold uppercase tracking-widest hover:scale-105 transition-transform shadow-2xl">
+                Scale_System()
+              </Link>
+            </div>
+
+            {/* S1 Tier */}
+            <div className="bg-[var(--isc-dark-sage)] text-[var(--isc-canvas)] p-10 min-h-[580px] flex flex-col justify-between group">
+              <div>
+                <div className="text-[10px] font-bold uppercase tracking-[0.2em] text-[var(--isc-sage)] opacity-40 mb-12">TIER_04 // S1 ENTERPRISE</div>
+                <h3 className="text-4xl font-black tracking-tighter uppercase mb-2">₹74,999<span className="text-base opacity-40">+</span></h3>
+                <div className="text-sm font-bold text-[var(--isc-sage)] opacity-60 mb-12">FOR MISSION CRITICAL</div>
+                
+                <ul className="space-y-5">
+                  <li className="flex items-center gap-3 text-[11px] font-bold uppercase tracking-wide">
+                    <div className="w-1.5 h-1.5 bg-[var(--isc-sage)]" />
+                    UNLIMITED SIGNALS
+                  </li>
+                  <li className="flex items-center gap-3 text-[11px] font-bold uppercase tracking-wide">
+                    <div className="w-1.5 h-1.5 bg-[var(--isc-sage)]" />
+                    Up to 7 Years Retention
+                  </li>
+                  <li className="flex items-center gap-3 text-[11px] font-bold uppercase tracking-wide">
+                    <div className="w-1.5 h-1.5 bg-[var(--isc-sage)]" />
+                    DEDICATED CLUSTER
+                  </li>
+                  <li className="flex items-center gap-3 text-[11px] font-bold uppercase tracking-wide">
+                    <div className="w-1.5 h-1.5 bg-[var(--isc-sage)]" />
+                    Terraform + CLI Support
+                  </li>
+                </ul>
+              </div>
+              
+              <Link href="/contact" className="w-full py-5 border border-[var(--isc-sage)] text-[var(--isc-sage)] text-center text-[10px] font-bold uppercase tracking-widest hover:bg-[var(--isc-sage)] hover:text-[var(--isc-dark-sage)] transition-colors">
+                Contact_S1_Support()
+              </Link>
+            </div>
+          </div>
+          
+          {/* Billing Note */}
+          <div className="bg-[var(--isc-canvas)] px-6 py-8 border-b border-[var(--isc-dark-sage)]/10 text-center">
+            <p className="text-[9px] font-bold font-display text-[var(--isc-dark-sage)]/40 uppercase tracking-[0.3em]">
+              Razorpay International handles billing for INR and USD. Pricing shown in INR; USD pricing is approximately 12x lower.
+            </p>
+          </div>
+        </section>
+
       </main>
 
       {/* Footer */}
