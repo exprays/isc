@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { useRouter } from "next/navigation";
+import { useRouter, useParams } from "next/navigation";
 import Link from "next/link";
 import {
   ArrowLeft,
@@ -36,12 +36,9 @@ const UNIT_TYPES = [
   { type: "log", label: "Log", icon: "◈", description: "Record signals for debugging and audit trail", color: "#999" },
 ];
 
-export default function NewPipelinePage({
-  params,
-}: {
-  params: { orgSlug: string; projectId: string };
-}) {
+export default function NewPipelinePage() {
   const router = useRouter();
+  const params = useParams<{ orgSlug: string; projectId: string }>();
   const [name, setName] = useState("");
   const [description, setDescription] = useState("");
   const [selectedUnits, setSelectedUnits] = useState<string[]>([]);

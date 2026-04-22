@@ -1,7 +1,6 @@
 package pipelines
 
 import (
-	"bytes"
 	"context"
 	"encoding/json"
 	"net/http"
@@ -22,10 +21,10 @@ type CreateRequest struct {
 }
 
 type UpdateRequest struct {
-	Name    string      `json:"name"`
-	Graph   interface{} `json:"graph"`
-	Message string      `json:"message"`
-	AuthorID string     `json:"author_id"`
+	Name     string      `json:"name"`
+	Graph    interface{} `json:"graph"`
+	Message  string      `json:"message"`
+	AuthorID string      `json:"author_id"`
 }
 
 type DeployRequest struct {
@@ -63,9 +62,11 @@ func (h *Handler) List(w http.ResponseWriter, r *http.Request) {
 	projectID := chi.URLParam(r, "projectId")
 
 	rows, err := h.db.Query(context.Background(), `
-		SELECT id, name, status, version, graph
-		FROM "Pipeline" WHERE "projectId" = $1
-		ORDER BY name ASC
+		SELECT p.id, p.name, p.status, p.version, p.graph,
+		       (SELECT COUNT(*) FROM "PipelineRun" pr WHERE pr."pipelineId" = p.id) AS run_count,
+		       (SELECT MAX(pr."startedAt") FROM "PipelineRun" pr WHERE pr."pipelineId" = p.id) AS last_run_at
+		FROM "Pipeline" p WHERE p."projectId" = $1
+		ORDER BY p.name ASC
 	`, projectID)
 	if err != nil {
 		writeError(w, http.StatusInternalServerError, "query failed")
@@ -74,17 +75,19 @@ func (h *Handler) List(w http.ResponseWriter, r *http.Request) {
 	defer rows.Close()
 
 	type Row struct {
-		ID      string      `json:"id"`
-		Name    string      `json:"name"`
-		Status  string      `json:"status"`
-		Version int         `json:"version"`
-		Graph   interface{} `json:"graph"`
+		ID        string      `json:"id"`
+		Name      string      `json:"name"`
+		Status    string      `json:"status"`
+		Version   int         `json:"version"`
+		Graph     interface{} `json:"graph"`
+		RunCount  int         `json:"run_count"`
+		LastRunAt *time.Time  `json:"last_run_at"`
 	}
 
 	pipelines := []Row{}
 	for rows.Next() {
 		var p Row
-		rows.Scan(&p.ID, &p.Name, &p.Status, &p.Version, &p.Graph)
+		rows.Scan(&p.ID, &p.Name, &p.Status, &p.Version, &p.Graph, &p.RunCount, &p.LastRunAt)
 		pipelines = append(pipelines, p)
 	}
 
@@ -137,7 +140,7 @@ func (h *Handler) Update(w http.ResponseWriter, r *http.Request) {
 	`, pipelineID, newVersion, diff, req.Message, authorID)
 
 	writeJSON(w, http.StatusOK, map[string]interface{}{
-		"ok": true,
+		"ok":   true,
 		"data": map[string]interface{}{"version": newVersion},
 	})
 }
@@ -145,7 +148,7 @@ func (h *Handler) Update(w http.ResponseWriter, r *http.Request) {
 // Deploy handles POST /v1/.../pipelines/:pipelineId/deploy
 func (h *Handler) Deploy(w http.ResponseWriter, r *http.Request) {
 	pipelineID := chi.URLParam(r, "pipelineId")
-	projectID  := chi.URLParam(r, "projectId")
+	projectID := chi.URLParam(r, "projectId")
 
 	var req DeployRequest
 	json.NewDecoder(r.Body).Decode(&req)
@@ -185,14 +188,14 @@ func (h *Handler) Runs(w http.ResponseWriter, r *http.Request) {
 	defer rows.Close()
 
 	type RunRow struct {
-		ID         string      `json:"id"`
-		SignalID   string      `json:"signal_id"`
-		Status     string      `json:"status"`
-		StartedAt  time.Time   `json:"started_at"`
-		FinishedAt *time.Time  `json:"finished_at"`
-		DurationMs *int        `json:"duration_ms"`
-		Error      *string     `json:"error"`
-		Shadow     bool        `json:"shadow"`
+		ID         string     `json:"id"`
+		SignalID   string     `json:"signal_id"`
+		Status     string     `json:"status"`
+		StartedAt  time.Time  `json:"started_at"`
+		FinishedAt *time.Time `json:"finished_at"`
+		DurationMs *int       `json:"duration_ms"`
+		Error      *string    `json:"error"`
+		Shadow     bool       `json:"shadow"`
 	}
 
 	var runs []RunRow
@@ -259,14 +262,4 @@ func pipelineEngineURL() string {
 		return "http://localhost:8084"
 	}
 	return u
-}
-
-func enqueueJob(job interface{}) error {
-	b, _ := json.Marshal(job)
-	resp, err := http.Post(pipelineEngineURL()+"/v1/run", "application/json", bytes.NewReader(b))
-	if err != nil {
-		return err
-	}
-	defer resp.Body.Close()
-	return nil
 }

@@ -122,7 +122,8 @@ export function UnitConfigPanelRedesign({ node, onChange, onClose }: Props) {
 
   useEffect(() => {
     if (!node) return;
-    setConfig((node.data.config as Record<string, string>) ?? {});
+    const nodeConfig = (node.data.config as Record<string, string>) ?? {};
+    setConfig(nodeConfig);
     setLabel((node.data.label as string) ?? "");
   }, [node?.id]);
 
@@ -204,7 +205,7 @@ export function UnitConfigPanelRedesign({ node, onChange, onClose }: Props) {
                 <Select
                   value={config[field.name] ?? ""}
                   onValueChange={(val) =>
-                    setConfig((c) => ({ ...c, [field.name]: val }))
+                    setConfig((c) => ({ ...c, [field.name]: val ?? "" }))
                   }
                 >
                   <SelectTrigger className="h-9 border-[var(--isc-dark-sage)]/10 font-display text-[11px] rounded-lg bg-[var(--isc-canvas)]/50">

@@ -5,8 +5,10 @@ import (
 	"fmt"
 	"net/http"
 	"os"
+	"strings"
 	"time"
 
+	"github.com/rs/zerolog/log"
 	"go.opentelemetry.io/contrib/instrumentation/net/http/otelhttp"
 	"go.opentelemetry.io/otel"
 	"go.opentelemetry.io/otel/attribute"
@@ -16,7 +18,6 @@ import (
 	sdktrace "go.opentelemetry.io/otel/sdk/trace"
 	semconv "go.opentelemetry.io/otel/semconv/v1.21.0"
 	"go.opentelemetry.io/otel/trace"
-	"github.com/rs/zerolog/log"
 )
 
 const (
@@ -28,9 +29,9 @@ const (
 // Returns a shutdown function — call it on service exit.
 func Init(ctx context.Context, serviceName string) (func(), error) {
 	gcpProject := os.Getenv("GCP_PROJECT_ID")
-	endpoint   := fmt.Sprintf("cloudtrace.googleapis.com:443")
-	if gcpProject == "" {
-		// Fall back to stdout exporter for local dev
+	endpoint := "cloudtrace.googleapis.com:443"
+	if gcpProject == "" || strings.HasPrefix(gcpProject, "placeholder") {
+		// Fall back to noop for local dev or placeholder configs
 		return initNoop(), nil
 	}
 
@@ -83,7 +84,7 @@ func Middleware(serviceName string) func(http.Handler) http.Handler {
 
 		return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 			span := trace.SpanFromContext(r.Context())
-			sc   := span.SpanContext()
+			sc := span.SpanContext()
 
 			// Inject ISC custom headers
 			if sc.IsValid() {

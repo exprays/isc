@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from "react";
 import Link from "next/link";
+import { useParams } from "next/navigation";
 import {
   ArrowLeft,
   CheckCircle2,
@@ -29,11 +30,8 @@ type Run = {
   shadow: boolean;
 };
 
-export default function PipelineRunsPage({
-  params,
-}: {
-  params: { orgSlug: string; projectId: string; pipelineId: string };
-}) {
+export default function PipelineRunsPage() {
+  const params = useParams<{ orgSlug: string; projectId: string; pipelineId: string }>();
   const [runs, setRuns] = useState<Run[]>([]);
   const [loading, setLoading] = useState(true);
   const [filter, setFilter] = useState<"all" | "success" | "failed" | "shadow">("all");

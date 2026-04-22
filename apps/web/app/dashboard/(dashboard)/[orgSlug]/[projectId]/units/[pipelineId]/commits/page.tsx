@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from "react";
 import Link from "next/link";
+import { useParams } from "next/navigation";
 import {
   ArrowLeft,
   GitCommit,
@@ -22,11 +23,8 @@ type Commit = {
   created_at: string;
 };
 
-export default function PipelineCommitsPage({
-  params,
-}: {
-  params: { orgSlug: string; projectId: string; pipelineId: string };
-}) {
+export default function PipelineCommitsPage() {
+  const params = useParams<{ orgSlug: string; projectId: string; pipelineId: string }>();
   const [commits, setCommits] = useState<Commit[]>([]);
   const [loading, setLoading] = useState(true);
 
