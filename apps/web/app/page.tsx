@@ -2,6 +2,40 @@
 
 import Link from "next/link";
 import { useState, useEffect } from "react";
+import { ReactFlow, Background, Handle, Position, Node, Edge, MarkerType } from 'reactflow';
+import { Activity, FileText, Filter, Database, Zap, GitCommit, Webhook, Workflow, ArrowRightToLine, ArrowRightFromLine } from 'lucide-react';
+import 'reactflow/dist/style.css';
+
+const initialNodes: Node[] = [
+  // Right Stack
+  { id: 'r1', type: 'dagNode', position: { x: 980, y: 80 }, data: { title: "Raw Signal Parser", metric: "0.1 ms", inputs: [{ label: "Input", value: "0.5kb JSON" }], outputs: [{ label: "Output", value: "0.5kb Payload" }], opacity: 'opacity-30', handles: ['bottom'], width: 'w-[280px]', icon: 'Activity' } },
+  { id: 'r2', type: 'dagNode', position: { x: 980, y: 220 }, data: { title: "Schema Match", metric: "0.4 ms", inputs: [{ label: "Input", value: "0.5kb Payload" }], outputs: [{ label: "Output", value: "0.49kb Valid" }], opacity: 'opacity-50', handles: ['top', 'bottom'], width: 'w-[280px]', icon: 'FileText' } },
+  { id: 'r3', type: 'dagNode', position: { x: 980, y: 360 }, data: { title: "PII Stripper", metric: "1.2 ms", inputs: [{ label: "Input", value: "0.49kb Valid" }], outputs: [{ label: "Output", value: "0.48kb Clean" }], opacity: 'opacity-70', handles: ['top', 'bottom'], width: 'w-[280px]', icon: 'Filter' } },
+  { id: 'r4', type: 'dagNode', position: { x: 980, y: 500 }, data: { title: "Enrichment", metric: "2.1 ms", inputs: [{ label: "Input", value: "0.48kb Clean" }], outputs: [{ label: "Output", value: "1.2kb Enriched" }], handles: ['top', 'bottom'], width: 'w-[280px]', icon: 'Database' } },
+
+  // Left Row
+  { id: 'l1', type: 'dagNode', position: { x: 20, y: 550 }, data: { title: "Stripe_Event", metric: "4.5k req/s", processes: "+ 8 rules", handles: ['bottom'], width: 'w-[260px]', icon: 'Zap' } },
+  { id: 'l2', type: 'dagNode', position: { x: 320, y: 550 }, data: { title: "Github_Push", metric: "1.2k req/s", processes: "+ 12 rules", handles: ['bottom'], width: 'w-[260px]', icon: 'GitCommit' } },
+  { id: 'l3', type: 'dagNode', position: { x: 620, y: 550 }, data: { title: "Custom_Ingest", metric: "8.5k req/s", processes: "+ 3 rules", handles: ['bottom'], width: 'w-[260px]', icon: 'Webhook' } },
+
+  // Assembly
+  { id: 'a1', type: 'dagNode', position: { x: 800, y: 740 }, data: { title: "Action_Router", metric: "3.8 ms", inputs: [{ label: "Sources", value: "3 streams" }, { label: "Rules", value: "23 active" }], outputs: [{ label: "Destinations", value: "4 webhooks" }], handles: ['top'], width: 'w-[320px]', icon: 'Workflow' } },
+];
+
+const edgeStyle = { stroke: 'var(--isc-sage)', strokeWidth: 1.5, opacity: 0.8 };
+
+const initialEdges: Edge[] = [
+  // Stack edges
+  { id: 'e-r1-r2', source: 'r1', target: 'r2', sourceHandle: 'bottom', targetHandle: 'top', type: 'bezier', style: edgeStyle, markerEnd: 'circleMarker' },
+  { id: 'e-r2-r3', source: 'r2', target: 'r3', sourceHandle: 'bottom', targetHandle: 'top', type: 'bezier', style: edgeStyle, markerEnd: 'circleMarker' },
+  { id: 'e-r3-r4', source: 'r3', target: 'r4', sourceHandle: 'bottom', targetHandle: 'top', type: 'bezier', style: edgeStyle, markerEnd: 'circleMarker' },
+
+  // Row edges to Assembly
+  { id: 'e-r4-a1', source: 'r4', target: 'a1', sourceHandle: 'bottom', targetHandle: 'top', type: 'bezier', style: edgeStyle, markerEnd: 'circleMarker' },
+  { id: 'e-l1-a1', source: 'l1', target: 'a1', sourceHandle: 'bottom', targetHandle: 'top', type: 'bezier', style: edgeStyle, markerEnd: 'circleMarker' },
+  { id: 'e-l2-a1', source: 'l2', target: 'a1', sourceHandle: 'bottom', targetHandle: 'top', type: 'bezier', style: edgeStyle, markerEnd: 'circleMarker' },
+  { id: 'e-l3-a1', source: 'l3', target: 'a1', sourceHandle: 'bottom', targetHandle: 'top', type: 'bezier', style: edgeStyle, markerEnd: 'circleMarker' },
+];
 
 export default function LandingPage() {
   const [activeSignal, setActiveSignal] = useState(0);
@@ -34,10 +68,10 @@ export default function LandingPage() {
             I
           </div>
           <span className="font-display font-bold text-xl tracking-tighter text-[var(--isc-dark-sage)]">
-            ISC_CORE
+            ISC
           </span>
         </div>
-        
+
         <div className="hidden md:flex items-center gap-8 font-display text-xs uppercase tracking-widest font-semibold">
           <Link href="/signals" className="hover:text-[var(--isc-sage)] transition-colors">Signals</Link>
           <Link href="/pipelines" className="hover:text-[var(--isc-sage)] transition-colors">Pipelines</Link>
@@ -70,12 +104,12 @@ export default function LandingPage() {
 
           <h1 className="font-display text-6xl md:text-8xl font-bold tracking-tighter leading-[0.85] text-[var(--isc-dark-sage)] mb-8">
             INFRASTRUCTURE <br />
-            <span className="text-[var(--isc-sage)]">FOR REAL-TIME</span> <br />
+            <span className="text-transparent bg-clip-text bg-gradient-to-r from-[var(--isc-sage)] to-[var(--isc-dark-sage)]">FOR REAL-TIME</span> <br />
             SIGNAL INTEL
           </h1>
 
           <p className="max-w-2xl text-xl text-[var(--isc-near-black)]/70 mb-12 leading-relaxed">
-            ISC is the infrastructure layer that makes every signal your system emits legible, routable, and actionable. 
+            ISC is the infrastructure layer that makes every signal your system emits legible, routable, and actionable.
             <span className="text-[var(--isc-dark-sage)] font-semibold"> Turn raw events into intelligence.</span>
           </p>
 
@@ -89,26 +123,105 @@ export default function LandingPage() {
           </div>
         </section>
 
-        {/* Signal Flow Visualizer (CSS only) */}
-        <section className="h-48 border-y border-[var(--isc-dark-sage)]/10 bg-white/30 backdrop-blur-sm flex items-center justify-center overflow-hidden relative">
+        {/* Infinite Signal Marquee */}
+        <section className="h-32 border-y border-[var(--isc-dark-sage)]/10 bg-white/30 backdrop-blur-sm flex items-center overflow-hidden relative">
           <div className="absolute inset-0 flex items-center justify-around opacity-20 pointer-events-none">
-            {[...Array(5)].map((_, i) => (
+            {[...Array(8)].map((_, i) => (
               <div key={i} className="h-full w-px bg-gradient-to-b from-transparent via-[var(--isc-dark-sage)] to-transparent" />
             ))}
           </div>
-          
-          <div className="flex gap-12 items-center animate-marquee whitespace-nowrap">
-            <SignalBadge type="WEBHOOK" id="SIG_492" color="var(--isc-sage)" />
-            <SignalBadge type="RETRY" id="SIG_118" color="#f5a623" />
-            <SignalBadge type="ALERT" id="SIG_902" color="var(--isc-alert)" />
-            <SignalBadge type="INGEST" id="SIG_551" color="var(--isc-dark-sage)" />
-            <SignalBadge type="WEBHOOK" id="SIG_882" color="var(--isc-sage)" />
-            <SignalBadge type="SUCCESS" id="SIG_203" color="var(--isc-dark-sage)" />
+
+          <div className="flex gap-12 items-center animate-marquee whitespace-nowrap min-w-full">
+            {[...Array(4)].map((_, groupIndex) => (
+              <div key={groupIndex} className="flex gap-12 items-center">
+                <SignalBadge type="WEBHOOK" id="SIG_492" color="var(--isc-sage)" />
+                <SignalBadge type="RETRY" id="SIG_118" color="#f5a623" />
+                <SignalBadge type="ALERT" id="SIG_902" color="var(--isc-alert)" />
+                <SignalBadge type="INGEST" id="SIG_551" color="var(--isc-dark-sage)" />
+                <SignalBadge type="CAUSAL" id="SIG_332" color="var(--isc-sage)" />
+                <SignalBadge type="ACTION" id="SIG_109" color="var(--isc-alert)" />
+                <SignalBadge type="SUCCESS" id="SIG_203" color="var(--isc-dark-sage)" />
+              </div>
+            ))}
+          </div>
+        </section>
+
+        {/* Problem & Shift Section */}
+        <section className="py-32 border-b border-[var(--isc-dark-sage)]/5 bg-white relative overflow-hidden">
+          <div className="absolute top-1/2 left-0 w-full h-px bg-gradient-to-r from-transparent via-[var(--isc-dark-sage)]/5 to-transparent pointer-events-none" />
+
+          <div className="max-w-7xl mx-auto px-6">
+            <div className="grid md:grid-cols-2 gap-16 items-center">
+              <div className="relative">
+
+                <h2 className="font-display text-5xl md:text-7xl font-bold tracking-tighter text-[var(--isc-dark-sage)] leading-[0.85] mb-8 relative z-10">
+                  "SYSTEMS EMIT <br />
+                  <span className="text-[var(--isc-sage)]">EVENTS</span>, NOT <br />
+                  MEANING."
+                </h2>
+                <p className="text-xl text-[var(--isc-near-black)]/60 leading-relaxed max-w-lg">
+                  Observability is stuck in the past. Fragmented silos of data require human intuition to stitch together.
+                  <span className="text-[var(--isc-dark-sage)] font-semibold"> We're changing the primitive.</span>
+                </p>
+              </div>
+
+              <div className="space-y-6 relative">
+                {/* Comparison Card: The Past */}
+                <div className="group p-8 bg-[var(--isc-canvas)]/30 border border-[var(--isc-dark-sage)]/5 rounded-sm transition-all hover:bg-[var(--isc-canvas)]/50">
+                  <div className="flex justify-between items-start mb-6">
+                    <div className="flex items-center gap-2">
+                      <div className="w-2 h-2 bg-[var(--isc-alert)] rounded-full animate-pulse" />
+                      <span className="font-display text-[10px] uppercase tracking-widest font-bold text-[var(--isc-near-black)]/40">The Status Quo</span>
+                    </div>
+                    <span className="px-2 py-0.5 bg-[var(--isc-alert)]/10 text-[var(--isc-alert)] font-display text-[8px] uppercase tracking-widest font-bold">Fragmented</span>
+                  </div>
+                  <h3 className="font-display text-2xl font-bold text-[var(--isc-near-black)] mb-3 opacity-60 line-through">Metrics & Logs</h3>
+                  <p className="text-sm text-[var(--isc-near-black)]/50 leading-relaxed">
+                    Disconnected data points with zero causal links. Expensive to store, painful to query, and silent when you need them most.
+                  </p>
+                </div>
+
+                {/* Connection Arrow */}
+                <div className="flex justify-center -my-3 relative z-20">
+                  <div className="w-8 h-8 bg-[var(--isc-sage)] rounded-full flex items-center justify-center shadow-lg border-2 border-white">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
+                      <path d="M7 13l5 5 5-5M7 6l5 5 5-5" />
+                    </svg>
+                  </div>
+                </div>
+
+                {/* Comparison Card: The Future */}
+                <div className="group p-10 bg-[var(--isc-dark-sage)] text-[var(--isc-canvas)] border border-white/5 rounded-sm shadow-[0_32px_64px_-12px_rgba(45,74,16,0.3)] hover:scale-[1.02] transition-all relative overflow-hidden">
+                  <div className="absolute top-0 right-0 w-32 h-32 bg-[var(--isc-sage)]/10 blur-3xl rounded-full" />
+
+                  <div className="flex justify-between items-start mb-6 relative z-10">
+                    <div className="flex items-center gap-2">
+                      <div className="w-2 h-2 bg-[var(--isc-sage)] rounded-full" />
+                      <span className="font-display text-[10px] uppercase tracking-widest font-bold text-[var(--isc-sage)]">The ISC Standard</span>
+                    </div>
+                    <span className="px-2 py-0.5 bg-[var(--isc-sage)]/20 text-[var(--isc-sage)] font-display text-[8px] uppercase tracking-widest font-bold">Actionable</span>
+                  </div>
+                  <h3 className="font-display text-3xl font-bold text-white mb-4">Integrated Signals</h3>
+                  <p className="text-lg text-[var(--isc-canvas)]/60 leading-relaxed">
+                    Structured, causal, and actionable. Every signal carries its lineage and intent, turning infrastructure noise into platform intelligence.
+                  </p>
+
+                  <div className="mt-8 pt-8 border-t border-white/10 flex gap-4">
+                    {["Structured", "Causal", "Actionable"].map((tag) => (
+                      <span key={tag} className="font-display text-[9px] uppercase tracking-[0.2em] font-bold text-[var(--isc-sage)]/60">
+                        // {tag}
+                      </span>
+                    ))}
+                  </div>
+                </div>
+              </div>
+            </div>
           </div>
         </section>
 
         {/* The SIGIL Section */}
         <section className="py-32 bg-[var(--isc-dark-sage)] text-[var(--isc-canvas)] relative overflow-hidden">
+
           <div className="absolute top-0 right-0 w-1/2 h-full opacity-5 pointer-events-none font-display text-[15rem] leading-none select-none break-all -rotate-12 translate-x-24">
             SIGIL_ENGINE_CORE_ASSERT_VALIDATE_FLOW
           </div>
@@ -150,7 +263,7 @@ assertions:
                 ASSERT_MORE.
               </h2>
               <p className="text-xl text-[var(--isc-canvas)]/60 leading-relaxed mb-8">
-                SIGIL is our YAML-based CEL writer. Define complex processing logic, 
+                SIGIL is our YAML-based CEL writer. Define complex processing logic,
                 validation rules, and routing conditions without writing a single line of procedural code.
               </p>
               <ul className="space-y-4">
@@ -171,24 +284,73 @@ assertions:
           </div>
         </section>
 
+        {/* Visual Orchestration Section */}
+        <section className="bg-[var(--isc-canvas)] relative border-b border-[var(--isc-dark-sage)]/5 h-[950px] flex items-start pt-32 overflow-hidden">
+
+          {/* React Flow Background */}
+          <div className="absolute inset-0 z-0 flex justify-center pointer-events-none">
+            <div className="w-full max-w-[1400px] h-full relative pointer-events-auto">
+              <ReactFlow
+                nodes={initialNodes}
+                edges={initialEdges}
+                nodeTypes={nodeTypes}
+                fitView={false}
+                defaultViewport={{ x: 0, y: 0, zoom: 1 }}
+                nodesDraggable={true}
+                panOnScroll={false}
+                panOnDrag={false}
+                zoomOnScroll={false}
+                zoomOnDoubleClick={false}
+                proOptions={{ hideAttribution: true }}
+              >
+                <svg>
+                  <defs>
+                    <marker id="circleMarker" markerWidth="8" markerHeight="8" refX="4" refY="4">
+                      <circle cx="4" cy="4" r="3" fill="var(--isc-canvas)" stroke="var(--isc-sage)" strokeWidth="1.5" />
+                    </marker>
+                  </defs>
+                </svg>
+                <Background gap={32} size={1.5} color="var(--isc-dark-sage)" className="opacity-10" />
+              </ReactFlow>
+            </div>
+          </div>
+
+          <div className="max-w-[1400px] mx-auto px-6 relative z-10 w-full pointer-events-none">
+            {/* Text Block */}
+            <div className="w-full lg:w-[45%] pointer-events-auto">
+              <div className="font-display text-xs uppercase tracking-[0.3em] font-bold text-[var(--isc-dark-sage)] mb-6">
+                02 // UNITS
+              </div>
+              <h2 className="text-4xl md:text-5xl lg:text-[4rem] font-display font-bold text-[var(--isc-dark-sage)] leading-[1.05] mb-6 tracking-tight">
+                Compose your signal fabric.
+              </h2>
+              <p className="text-base lg:text-lg text-[var(--isc-near-black)]/70 leading-relaxed mb-8 max-w-lg font-medium">
+                Platform engineering teams need flexibility. ISC Units is a visual pipeline builder that lets you route, filter, and transform signals at the edge with sub-millisecond latency. Drag, drop, and deploy.
+              </p>
+
+            </div>
+          </div>
+        </section>
+
         {/* Product Grid */}
+
         <section className="py-32 max-w-7xl mx-auto px-6">
           <div className="grid md:grid-cols-3 gap-8">
-            <ProductCard 
+            <ProductCard
               num="01"
               title="SIGNALS"
               subtitle="Ingestion_&_Stream"
               desc="Universal capture with live shape inference. See your system breathe in real-time."
               features={["Virtualized Stream", "Causal Tracing", "D3 Lineage"]}
             />
-            <ProductCard 
+            <ProductCard
               num="02"
               title="INTEGRATION"
               subtitle="Connectivity_Fabric"
               desc="Two-way connectors for Stripe, GitHub, Slack, and more. With adaptive retry intelligence."
               features={["At-least-once", "Health Mapping", "Credential Vault"]}
             />
-            <ProductCard 
+            <ProductCard
               num="03"
               title="UNITS"
               subtitle="Processing_Primitives"
@@ -202,7 +364,7 @@ assertions:
         <section className="px-6 pb-32">
           <div className="max-w-7xl mx-auto bg-white border border-[var(--isc-dark-sage)]/10 rounded-2xl p-12 md:p-24 relative overflow-hidden">
             <div className="absolute top-0 right-0 w-96 h-96 bg-[var(--isc-sage)]/10 blur-[120px] -translate-y-1/2 translate-x-1/2" />
-            
+
             <div className="relative z-10 max-w-2xl">
               <div className="font-display text-xs uppercase tracking-[0.3em] font-bold text-[var(--isc-dark-sage)] mb-6 opacity-40">
                 LABS // THE_TIME_MACHINE
@@ -212,7 +374,7 @@ assertions:
                 FIX THE FUTURE.
               </h2>
               <p className="text-xl text-[var(--isc-near-black)]/60 leading-relaxed mb-12">
-                Fork your production traffic into isolated Lab sessions. 
+                Fork your production traffic into isolated Lab sessions.
                 Replay signals through different pipeline versions and visualize the impact before it hits users.
               </p>
               <Link href="/labs" className="inline-flex items-center gap-4 bg-[var(--isc-dark-sage)] text-[var(--isc-sage)] font-display text-xs uppercase tracking-widest font-bold px-8 py-4 rounded-sm hover:-translate-y-1 transition-all group">
@@ -232,7 +394,7 @@ assertions:
               ISC_
             </div>
             <p className="text-[var(--isc-near-black)]/40 max-w-sm text-sm leading-relaxed">
-              Built for platform teams that demand total observability and control over their distributed signal fabric. 
+              Built for platform teams that demand total observability and control over their distributed signal fabric.
               Integrated Signal Core is a product of ISC Infrastructure Group.
             </p>
           </div>
@@ -282,9 +444,9 @@ assertions:
 
 function SignalBadge({ type, id, color }: { type: string; id: string; color: string }) {
   return (
-    <div className="flex items-center gap-3 bg-white px-4 py-2 border border-[var(--isc-dark-sage)]/10 rounded-sm shadow-sm">
+    <div className="flex items-center gap-3 bg-white/80 backdrop-blur-sm px-4 py-2 border border-[var(--isc-dark-sage)]/10 rounded-sm shadow-sm group hover:border-[var(--isc-dark-sage)]/30 transition-colors">
       <div className="w-1.5 h-1.5 rounded-full" style={{ background: color }} />
-      <span className="font-display text-[10px] font-bold text-[var(--isc-near-black)]/40">{id}</span>
+      <span className="font-display text-[10px] font-bold text-[var(--isc-near-black)]/40 group-hover:text-[var(--isc-near-black)]/60">{id}</span>
       <span className="font-display text-[10px] font-bold tracking-widest">{type}</span>
     </div>
   );
@@ -313,3 +475,62 @@ function ProductCard({ num, title, subtitle, desc, features }: { num: string; ti
     </div>
   );
 }
+
+const iconsMap: Record<string, any> = {
+  Activity, FileText, Filter, Database, Zap, GitCommit, Webhook, Workflow
+};
+
+function DAGFlowNode({ data, isConnectable }: any) {
+  const { title, metric, inputs, outputs, processes, opacity, handles, width = "w-[240px]", icon } = data;
+  const IconComponent = icon ? iconsMap[icon] : Activity;
+
+  return (
+    <div className={`bg-white/90 backdrop-blur-md border border-[var(--isc-dark-sage)]/10 rounded-sm shadow-[0_8px_30px_rgb(0,0,0,0.04)] transition-all hover:shadow-[0_8px_30px_rgb(0,0,0,0.08)] hover:border-[var(--isc-sage)] group ${width} ${opacity || 'opacity-100'}`}>
+
+      {handles?.includes('top') && <Handle type="target" position={Position.Top} id="top" className="!w-2.5 !h-2.5 !bg-[var(--isc-canvas)] !border-[var(--isc-sage)] !border-[1.5px]" isConnectable={isConnectable} />}
+      {handles?.includes('bottom') && <Handle type="source" position={Position.Bottom} id="bottom" className="!w-2.5 !h-2.5 !bg-[var(--isc-canvas)] !border-[var(--isc-sage)] !border-[1.5px]" isConnectable={isConnectable} />}
+      {handles?.includes('left') && <Handle type="target" position={Position.Left} id="left" className="!w-2.5 !h-2.5 !bg-[var(--isc-canvas)] !border-[var(--isc-sage)] !border-[1.5px]" isConnectable={isConnectable} />}
+      {handles?.includes('right') && <Handle type="source" position={Position.Right} id="right" className="!w-2.5 !h-2.5 !bg-[var(--isc-canvas)] !border-[var(--isc-sage)] !border-[1.5px]" isConnectable={isConnectable} />}
+
+      <div className="flex justify-between items-center p-3 border-b border-[var(--isc-dark-sage)]/5 bg-[var(--isc-dark-sage)]/5 rounded-t-sm">
+        <div className="flex items-center gap-2.5">
+          <IconComponent className="w-4 h-4 text-[var(--isc-sage)]" strokeWidth={2.5} />
+          <span className="font-display font-bold text-xs text-[var(--isc-dark-sage)] tracking-wide">{title}</span>
+        </div>
+        {metric && <span className="font-display text-[10px] text-[var(--isc-sage)] font-bold">{metric}</span>}
+      </div>
+
+      <div className="p-3">
+        {processes ? (
+          <div className="bg-[var(--isc-sage)]/10 rounded-sm border border-[var(--isc-sage)]/20 py-2 px-3 text-center text-[10px] font-display font-bold text-[var(--isc-dark-sage)] transition-colors">
+            {processes}
+          </div>
+        ) : (
+          <div className="space-y-2 text-[10px] font-display text-[var(--isc-near-black)]/60">
+            {inputs && inputs.map((i: any) => (
+              <div key={i.label} className="flex justify-between items-center">
+                <span className="flex items-center gap-1.5 font-medium">
+                  <ArrowRightToLine className="w-3 h-3 text-[var(--isc-sage)]/60" /> {i.label}
+                </span>
+                <span className="text-right text-[var(--isc-near-black)]/80">{i.value}</span>
+              </div>
+            ))}
+            {outputs && outputs.map((o: any) => (
+              <div key={o.label} className="flex justify-between items-center mt-1 pt-1">
+                <span className="flex items-center gap-1.5 font-medium">
+                  <ArrowRightFromLine className="w-3 h-3 text-[var(--isc-sage)]/60" /> {o.label}
+                </span>
+                <span className="text-right text-[var(--isc-near-black)]/80 font-bold">{o.value}</span>
+              </div>
+            ))}
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
+
+const nodeTypes = {
+  dagNode: DAGFlowNode,
+};
+
