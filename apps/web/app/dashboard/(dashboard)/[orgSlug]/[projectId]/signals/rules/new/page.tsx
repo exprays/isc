@@ -112,26 +112,26 @@ export default function CreateRulePage() {
       <Breadcrumb>
         <BreadcrumbList>
           <BreadcrumbItem>
-            <BreadcrumbLink>
-              <Link href="/dashboard" className="text-xs uppercase tracking-widest font-bold">Dashboard</Link>
+            <BreadcrumbLink render={<Link href="/dashboard" className="text-xs uppercase tracking-widest font-bold" />}>
+              Dashboard
             </BreadcrumbLink>
           </BreadcrumbItem>
           <BreadcrumbSeparator />
           <BreadcrumbItem>
-            <BreadcrumbLink>
-              <Link href={`/dashboard/${orgSlug}`} className="text-xs uppercase tracking-widest font-bold">{orgSlug}</Link>
+            <BreadcrumbLink render={<Link href={`/dashboard/${orgSlug}`} className="text-xs uppercase tracking-widest font-bold" />}>
+              {orgSlug}
             </BreadcrumbLink>
           </BreadcrumbItem>
           <BreadcrumbSeparator />
           <BreadcrumbItem>
-            <BreadcrumbLink>
-              <Link href={`/dashboard/${orgSlug}/${projectId}`} className="text-xs uppercase tracking-widest font-bold">Project</Link>
+            <BreadcrumbLink render={<Link href={`/dashboard/${orgSlug}/${projectId}`} className="text-xs uppercase tracking-widest font-bold" />}>
+              Project
             </BreadcrumbLink>
           </BreadcrumbItem>
           <BreadcrumbSeparator />
           <BreadcrumbItem>
-            <BreadcrumbLink>
-              <Link href={`/dashboard/${orgSlug}/${projectId}/signals`} className="text-xs uppercase tracking-widest font-bold">Signals</Link>
+            <BreadcrumbLink render={<Link href={`/dashboard/${orgSlug}/${projectId}/signals`} className="text-xs uppercase tracking-widest font-bold" />}>
+              Signals
             </BreadcrumbLink>
           </BreadcrumbItem>
           <BreadcrumbSeparator />

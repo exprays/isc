@@ -4,6 +4,7 @@ import { createClient } from "@/lib/supabase/client";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
+import { AuthBranding } from "@/components/AuthBranding";
 
 export default function SignUpPage() {
   const router = useRouter();
@@ -28,46 +29,11 @@ export default function SignUpPage() {
   }
 
   return (
-    <main className="min-h-screen flex flex-col md:flex-row bg-[var(--isc-canvas)] text-[var(--isc-near-black)]">
-      {/* Branding Column */}
-      <div className="hidden md:flex md:w-1/2 bg-[var(--isc-dark-sage)] text-[var(--isc-canvas)] p-12 lg:p-24 flex-col justify-between relative overflow-hidden">
-        {/* Background Decorative Pattern */}
-        <div className="absolute inset-0 opacity-10 pointer-events-none text-[var(--isc-sage)] font-display text-[20rem] leading-none select-none break-all -rotate-12 translate-x-12 translate-y-24">
-          INITIALIZE_CORE_JOIN_V0.4.0
-        </div>
-
-        <div className="relative z-10">
-          <Link href="/" className="inline-flex items-center gap-2 mb-24 group">
-            <div className="w-8 h-8 bg-[var(--isc-sage)] text-[var(--isc-dark-sage)] flex items-center justify-center font-bold rounded-sm group-hover:rotate-90 transition-transform">I</div>
-            <span className="font-display font-bold tracking-tighter text-xl">ISC_CORE</span>
-          </Link>
-
-          <h2 className="font-display text-5xl lg:text-7xl font-bold leading-none tracking-tight mb-8">
-            JOIN THE <br />
-            <span className="text-[var(--isc-sage)]">NETWORK.</span>
-          </h2>
-          <p className="max-w-md text-lg opacity-60 leading-relaxed">
-            Start collecting, processing, and routing system signals at scale. Deploy your first pipeline in minutes.
-          </p>
-        </div>
-
-        <div className="relative z-10">
-          <div className="flex gap-4 items-center mb-6">
-            <div className="px-3 py-1 bg-[var(--isc-sage)]/10 border border-[var(--isc-sage)]/30 rounded text-[10px] font-display font-bold text-[var(--isc-sage)]">
-              LICENSE: COMMUNITY_EDITION
-            </div>
-          </div>
-          <p className="text-sm font-display opacity-80 max-w-xs">
-            Infrastructure for engineers who treat signals as first-class citizens.
-          </p>
-          <div className="mt-8 font-display text-[10px] uppercase tracking-[0.4em] font-bold text-[var(--isc-sage)]">
-            // SIGNAL_CORE_PROCESSED_V1.1
-          </div>
-        </div>
-      </div>
+    <main className="h-screen overflow-hidden flex flex-col md:flex-row bg-[var(--isc-canvas)] text-[var(--isc-near-black)]">
+      <AuthBranding type="sign-up" />
 
       {/* Form Column */}
-      <div className="flex-1 flex flex-col justify-center items-center p-8 md:p-24 bg-[var(--isc-canvas)]">
+      <div className="flex-1 flex flex-col justify-center items-center p-6 lg:p-12 bg-[var(--isc-canvas)]">
         <div className="w-full max-w-sm">
           <div className="mb-12">
             <div className="font-display text-[10px] uppercase tracking-[0.3em] font-bold text-[var(--isc-dark-sage)] mb-4">
@@ -118,7 +84,7 @@ export default function SignUpPage() {
             <button
               type="submit"
               disabled={loading}
-              className="w-full py-4 bg-[var(--isc-dark-sage)] text-[var(--isc-sage)] font-display text-xs uppercase tracking-widest font-bold shadow-xl hover:shadow-[var(--isc-sage)]/20 transition-all hover:-translate-y-0.5 active:translate-y-0 disabled:opacity-50 disabled:cursor-not-allowed group"
+              className="w-full py-4 bg-[var(--isc-dark-sage)] text-[var(--isc-sage)] font-display text-xs uppercase tracking-widest font-bold shadow-xl hover:shadow-[var(--isc-sage)]/40 hover:bg-[var(--isc-near-black)] transition-all duration-300 hover:-translate-y-1 active:translate-y-0 disabled:opacity-50 disabled:cursor-not-allowed group"
             >
               <span className="flex items-center justify-center gap-2">
                 {loading ? "INITIALIZING..." : "JOIN_CORE_NETWORK()"}

@@ -96,20 +96,20 @@ export function SignalsDashboard({
       <Breadcrumb>
         <BreadcrumbList>
           <BreadcrumbItem>
-            <BreadcrumbLink>
-              <Link href="/dashboard" className="text-[10px] uppercase tracking-widest font-bold">Dashboard</Link>
+            <BreadcrumbLink render={<Link href="/dashboard" className="text-[10px] uppercase tracking-widest font-bold" />}>
+              Dashboard
             </BreadcrumbLink>
           </BreadcrumbItem>
           <BreadcrumbSeparator />
           <BreadcrumbItem>
-            <BreadcrumbLink>
-              <Link href={`/dashboard/${orgSlug}`} className="text-[10px] uppercase tracking-widest font-bold">{orgSlug}</Link>
+            <BreadcrumbLink render={<Link href={`/dashboard/${orgSlug}`} className="text-[10px] uppercase tracking-widest font-bold" />}>
+              {orgSlug}
             </BreadcrumbLink>
           </BreadcrumbItem>
           <BreadcrumbSeparator />
           <BreadcrumbItem>
-            <BreadcrumbLink>
-              <Link href={`/dashboard/${orgSlug}/${projectId}`} className="text-[10px] uppercase tracking-widest font-bold">{projectName}</Link>
+            <BreadcrumbLink render={<Link href={`/dashboard/${orgSlug}/${projectId}`} className="text-[10px] uppercase tracking-widest font-bold" />}>
+              {projectName}
             </BreadcrumbLink>
           </BreadcrumbItem>
           <BreadcrumbSeparator />
@@ -120,37 +120,45 @@ export function SignalsDashboard({
       </Breadcrumb>
 
       {/* Page Header */}
-      <div className="flex flex-col md:flex-row justify-between items-start md:items-end gap-6">
-        <div className="space-y-1">
-          <div className="flex items-center gap-3">
-            <Zap className="size-5 text-[var(--isc-dark-sage)]" />
-            <h1 className="text-3xl font-display font-bold text-[var(--isc-dark-sage)] tracking-tighter">
-              Signal_Control_Plane
-            </h1>
+      <div className="flex flex-col lg:flex-row justify-between items-start lg:items-end gap-6 border-b-2 border-[var(--isc-dark-sage)]/10 pb-8 relative mt-4">
+        <div className="absolute -top-12 -right-4 text-[80px] md:text-[120px] font-display font-black text-[var(--isc-dark-sage)]/[0.03] select-none pointer-events-none">
+          SIG_CTRL
+        </div>
+        
+        <div className="space-y-4 relative z-10">
+          <div className="inline-flex items-center gap-2 px-3 py-1.5 bg-[var(--isc-dark-sage)] text-[var(--isc-sage)] text-[9px] font-bold font-display uppercase tracking-[0.3em] shadow-sm">
+            <div className="w-1.5 h-1.5 rounded-full bg-[var(--isc-sage)] animate-pulse" />
+            LIVE_MONITOR // {orgSlug.toUpperCase()}
           </div>
-          <p className="text-[var(--isc-dark-sage)]/50 font-body text-xs max-w-xl uppercase tracking-widest font-bold">
-            Ingest, observe, configure, and govern your signal pipeline.
+          <h1 className="text-4xl md:text-6xl font-display font-black text-[var(--isc-dark-sage)] tracking-tighter uppercase leading-none">
+            Signals_
+          </h1>
+          <p className="text-[var(--isc-dark-sage)]/60 font-medium text-sm md:text-base max-w-xl leading-relaxed">
+            Ingest, observe, configure, and govern your signal pipeline with zero-latency streaming.
           </p>
         </div>
 
-        <div className="flex items-center gap-4">
-          <div className="hidden lg:flex items-center gap-6 mr-4">
-            <QuickStat icon={<Box className="size-3" />} label="Signals" value={totalSignals.toLocaleString()} />
-            <QuickStat icon={<Database className="size-3" />} label="Schemas" value={schemaCount.toString()} />
-            <QuickStat icon={<ShieldCheck className="size-3" />} label="Rules" value={ruleCount.toString()} />
+        <div className="flex flex-col items-end gap-4 relative z-10 w-full lg:w-auto">
+          {/* Stats Bar */}
+          <div className="flex items-center gap-6 bg-white border-2 border-[var(--isc-dark-sage)]/10 p-3 shadow-sm w-full lg:w-auto justify-between lg:justify-end">
+            <QuickStat icon={<Box className="size-4" />} label="Signals" value={totalSignals.toLocaleString()} />
+            <div className="w-px h-8 bg-[var(--isc-dark-sage)]/10" />
+            <QuickStat icon={<Database className="size-4" />} label="Schemas" value={schemaCount.toString()} />
+            <div className="w-px h-8 bg-[var(--isc-dark-sage)]/10" />
+            <QuickStat icon={<ShieldCheck className="size-4" />} label="Rules" value={ruleCount.toString()} />
           </div>
 
-          <div className="flex items-center gap-2">
-            <div className="bg-white border border-[var(--isc-dark-sage)]/20 px-3 py-1.5 rounded-sm flex items-center gap-3 shadow-sm group">
-              <span className="text-[9px] text-[var(--isc-dark-sage)]/30 font-display font-bold tracking-[0.2em] uppercase">Key</span>
-              <code className="text-[11px] font-mono font-bold text-[var(--isc-dark-sage)]">{ingestKey.slice(0, 8)}••••</code>
+          <div className="flex items-center gap-2 w-full lg:w-auto">
+            <div className="flex-1 lg:flex-none bg-white border-2 border-[var(--isc-dark-sage)]/10 px-4 py-2 flex items-center justify-between gap-4 shadow-sm group">
+              <span className="text-[10px] text-[var(--isc-dark-sage)]/40 font-display font-bold tracking-[0.2em] uppercase">Ingest_Key</span>
+              <code className="text-[13px] font-mono font-bold text-[var(--isc-dark-sage)] tracking-tight">{ingestKey.slice(0, 8)}••••</code>
               <Button
                 variant="ghost"
                 size="icon"
                 onClick={copyKey}
-                className="size-6 text-[var(--isc-dark-sage)]/40 hover:text-[var(--isc-dark-sage)] hover:bg-[var(--isc-canvas)] rounded-none transition-colors"
+                className="size-7 bg-[var(--isc-canvas)] text-[var(--isc-dark-sage)]/60 hover:text-[var(--isc-sage)] hover:bg-[var(--isc-dark-sage)] rounded-none transition-colors border border-[var(--isc-dark-sage)]/10"
               >
-                {copied ? <Check className="size-3 text-green-600" /> : <Copy className="size-3" />}
+                {copied ? <Check className="size-3.5 text-green-400" /> : <Copy className="size-3.5" />}
               </Button>
             </div>
 
@@ -159,11 +167,11 @@ export function SignalsDashboard({
               size="icon"
               onClick={() => setShowCurl(!showCurl)}
               className={cn(
-                "size-10 rounded-sm border-[var(--isc-dark-sage)]/20 transition-all shadow-sm",
-                showCurl ? "bg-[var(--isc-dark-sage)] text-[var(--isc-sage)] border-transparent" : "bg-white text-[var(--isc-dark-sage)] hover:bg-[var(--isc-canvas)]"
+                "size-12 rounded-none border-2 transition-all shadow-sm shrink-0",
+                showCurl ? "bg-[var(--isc-dark-sage)] text-[var(--isc-sage)] border-[var(--isc-dark-sage)]" : "bg-white border-[var(--isc-dark-sage)]/10 text-[var(--isc-dark-sage)] hover:border-[var(--isc-dark-sage)]"
               )}
             >
-              <Terminal className="size-4" />
+              <Terminal className="size-5" />
             </Button>
           </div>
         </div>
@@ -202,8 +210,8 @@ export function SignalsDashboard({
       )}
 
       {/* Main Content Tabs */}
-      <Tabs value={activeTab} onValueChange={(v) => setActiveTab(v as Tab)} className="w-full flex-1 flex flex-col overflow-hidden bg-isc-sage">
-        <TabsList className="bg-[var(--isc-canvas)]/50 h-auto p-1 flex gap-1 border border-[var(--isc-dark-sage)]/10 w-full justify-start rounded-none mb-6 shrink-0">
+      <Tabs value={activeTab} onValueChange={(v) => setActiveTab(v as Tab)} className="w-full flex-1 flex flex-col overflow-hidden bg-transparent mt-4">
+        <TabsList className="bg-transparent h-auto p-0 flex gap-2 w-full justify-start rounded-none mb-6 shrink-0 overflow-x-auto border-b-2 border-[var(--isc-dark-sage)]/10">
           {visibleTabs.map((tab) => {
             const Icon = tab.icon;
             const isActive = activeTab === tab.id;
@@ -212,12 +220,12 @@ export function SignalsDashboard({
                 key={tab.id}
                 value={tab.id}
                 className={cn(
-                  "flex items-center gap-2.5 px-6 py-2.5 text-[10px] font-display font-bold uppercase tracking-[0.2em] transition-all relative rounded-none border-none shadow-none",
-                  "data-[state=active]:bg-[var(--isc-sage)] data-[state=active]:text-[var(--isc-dark-sage)] data-[state=active]:shadow-sm",
-                  "text-[var(--isc-dark-sage)]/50 hover:text-[var(--isc-dark-sage)]"
+                  "flex items-center gap-3 px-6 py-4 text-[11px] font-display font-black uppercase tracking-[0.2em] transition-all relative rounded-none border-b-2 border-transparent shadow-none min-w-max",
+                  "data-[state=active]:bg-[var(--isc-dark-sage)] data-[state=active]:text-[var(--isc-sage)] data-[state=active]:border-[var(--isc-dark-sage)]",
+                  "text-[var(--isc-dark-sage)]/50 hover:text-[var(--isc-dark-sage)] hover:bg-[var(--isc-dark-sage)]/5"
                 )}
               >
-                <Icon className={cn("size-3.5", isActive ? "text-[var(--isc-dark-sage)]" : "text-current")} />
+                <Icon className={cn("size-4", isActive ? "text-[var(--isc-sage)]" : "text-current")} />
                 {tab.label}
               </TabsTrigger>
             );
@@ -257,13 +265,13 @@ export function SignalsDashboard({
 
 function QuickStat({ icon, label, value }: { icon: any; label: string; value: string }) {
   return (
-    <div className="flex items-center gap-2.5">
-      <div className="text-[var(--isc-dark-sage)]/20">
+    <div className="flex items-center gap-3">
+      <div className="w-8 h-8 bg-[var(--isc-canvas)] border border-[var(--isc-dark-sage)]/10 flex items-center justify-center text-[var(--isc-dark-sage)]/50">
         {icon}
       </div>
       <div>
-        <div className="text-[13px] font-display font-bold text-[var(--isc-dark-sage)] tracking-tight leading-none mb-1">{value}</div>
-        <div className="text-[8px] font-display font-bold text-[var(--isc-dark-sage)]/30 uppercase tracking-[0.2em]">{label}</div>
+        <div className="text-sm font-display font-black text-[var(--isc-dark-sage)] tracking-tighter leading-none mb-1">{value}</div>
+        <div className="text-[9px] font-display font-bold text-[var(--isc-dark-sage)]/40 uppercase tracking-[0.2em]">{label}</div>
       </div>
     </div>
   );

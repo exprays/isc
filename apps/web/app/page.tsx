@@ -86,7 +86,7 @@ export default function LandingPage() {
             Login
           </Link>
           <Link href="/sign-up" className="bg-[var(--isc-dark-sage)] text-[var(--isc-sage)] font-display text-xs uppercase tracking-widest font-bold px-6 py-2.5 rounded-sm shadow-xl hover:shadow-[var(--isc-sage)]/20 transition-all hover:-translate-y-0.5 active:translate-y-0">
-            Initialize()
+            Sign Up
           </Link>
         </div>
       </nav>
@@ -553,7 +553,7 @@ assertions:
                     UNIVERSAL <br /> CAPTURE_
                   </h3>
                   <p className="text-[var(--isc-dark-sage)]/80 font-medium text-xl leading-tight">
-                    Signals enter via Go-powered API. <br /> 
+                    Signals enter via Go-powered API. <br />
                     <span className="opacity-60">Schema inference identifies shape and origin instantly.</span>
                   </p>
                 </div>
@@ -587,7 +587,7 @@ assertions:
                     RESOLVE <br /> CAUSALITY <br /> AT SCALE
                   </h3>
                 </div>
-                
+
                 <div className="grid grid-cols-2 md:grid-cols-3 gap-12 relative z-10">
                   <div>
                     <div className="text-4xl font-display font-black text-[var(--isc-canvas)] mb-2 tracking-tighter">0.8ms</div>
@@ -607,18 +607,18 @@ assertions:
               {/* Slide 3: Dispatch - Canvas/Light */}
               <div className="md:col-span-5 bg-[var(--isc-canvas)] p-12 min-h-[480px] flex flex-col justify-between group border border-[var(--isc-dark-sage)]/10 shadow-2xl relative overflow-hidden">
                 <div className="absolute -right-16 -top-16 w-64 h-64 bg-[var(--isc-sage)]/5 rounded-full blur-3xl group-hover:bg-[var(--isc-sage)]/10 transition-colors" />
-                
+
                 <div>
                   <div className="font-display font-black text-7xl text-[var(--isc-dark-sage)]/10 mb-8">03</div>
                   <h3 className="text-4xl md:text-5xl font-display font-black text-[var(--isc-dark-sage)] uppercase tracking-tighter leading-[0.85] mb-8">
                     ACTIONABLE <br /> DISPATCH_
                   </h3>
                   <p className="text-[var(--isc-dark-sage)]/70 font-medium text-xl leading-tight mb-8">
-                    Delivery to 100+ integrations with <br /> 
+                    Delivery to 100+ integrations with <br />
                     <span className="text-[var(--isc-dark-sage)]">guaranteed at-least-once semantics.</span>
                   </p>
                 </div>
-                
+
                 <div className="flex gap-3">
                   {[Zap, Activity, Database, GitCommit, Network].map((Icon, i) => (
                     <div key={i} className="w-12 h-12 border border-[var(--isc-dark-sage)]/10 bg-white/50 backdrop-blur-sm flex items-center justify-center text-[var(--isc-dark-sage)] shadow-sm hover:border-[var(--isc-sage)] transition-colors">
@@ -635,13 +635,13 @@ assertions:
                     PROTOCOL_v1.0
                   </div>
                 </div>
-                
+
                 <div className="relative z-10">
                   <h4 className="text-[var(--isc-sage)] font-display font-black text-xs uppercase tracking-[0.4em] mb-16 flex items-center gap-4">
                     <span className="w-12 h-[1px] bg-[var(--isc-sage)]/40"></span>
                     THE_ATOMIC_PRIMITIVE
                   </h4>
-                  
+
                   <div className="font-mono text-xl md:text-2xl text-[var(--isc-canvas)]/90 leading-relaxed mb-12">
                     <span className="text-[var(--isc-sage)] font-bold">type</span> Signal <span className="text-[var(--isc-sage)] font-bold">struct</span> {'{'} <br />
                     &nbsp;&nbsp;ID &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span className="text-[var(--isc-sage)]">ULID</span> <br />
@@ -651,7 +651,7 @@ assertions:
                     &nbsp;&nbsp;Payload &nbsp;<span className="text-[var(--isc-sage)]">JSON</span> <br />
                     {'}'}
                   </div>
-                  
+
                   <div className="flex items-center gap-6">
                     <div className="px-4 py-1.5 border border-[var(--isc-sage)]/30 text-[var(--isc-sage)] text-[10px] font-bold font-display uppercase tracking-widest">
                       Immutable_Contract
@@ -661,7 +661,7 @@ assertions:
                     </div>
                   </div>
                 </div>
-                
+
                 {/* Decorative Pattern (Ref inspired) */}
                 <div className="absolute bottom-0 right-0 w-48 h-48 opacity-[0.03] pointer-events-none">
                   <div className="grid grid-cols-6 w-full h-full">
@@ -696,7 +696,7 @@ assertions:
                 <div className="text-[10px] font-bold uppercase tracking-[0.2em] opacity-40 mb-12">TIER_01 // HOBBY</div>
                 <h3 className="text-4xl font-black text-[var(--isc-dark-sage)] tracking-tighter uppercase mb-2">₹0</h3>
                 <div className="text-sm font-bold text-[var(--isc-dark-sage)] opacity-60 mb-12">FOR SMALL PROJECTS</div>
-                
+
                 <ul className="space-y-5">
                   <li className="flex items-center gap-3 text-[11px] font-bold uppercase tracking-wide">
                     <div className="w-1.5 h-1.5 bg-[var(--isc-dark-sage)]" />
@@ -716,7 +716,7 @@ assertions:
                   </li>
                 </ul>
               </div>
-              
+
               <Link href="/sign-up" className="w-full py-5 border border-[var(--isc-dark-sage)] text-center text-[10px] font-bold uppercase tracking-widest hover:bg-[var(--isc-dark-sage)] hover:text-[var(--isc-sage)] transition-colors">
                 Initialize()
               </Link>
@@ -728,7 +728,7 @@ assertions:
                 <div className="text-[10px] font-bold uppercase tracking-[0.2em] opacity-40 mb-12">TIER_02 // BUILDER</div>
                 <h3 className="text-4xl font-black text-[var(--isc-dark-sage)] tracking-tighter uppercase mb-2">₹3,999<span className="text-base opacity-40">/MO</span></h3>
                 <div className="text-sm font-bold text-[var(--isc-dark-sage)] opacity-60 mb-12">FOR GROWING TEAMS</div>
-                
+
                 <ul className="space-y-5">
                   <li className="flex items-center gap-3 text-[11px] font-bold uppercase tracking-wide">
                     <div className="w-1.5 h-1.5 bg-[var(--isc-dark-sage)]" />
@@ -748,7 +748,7 @@ assertions:
                   </li>
                 </ul>
               </div>
-              
+
               <Link href="/sign-up" className="w-full py-5 border border-[var(--isc-dark-sage)] text-center text-[10px] font-bold uppercase tracking-widest hover:bg-[var(--isc-dark-sage)] hover:text-[var(--isc-sage)] transition-colors">
                 Select_Plan()
               </Link>
@@ -761,12 +761,12 @@ assertions:
                   BEST_VALUE
                 </div>
               </div>
-              
+
               <div>
                 <div className="text-[10px] font-bold uppercase tracking-[0.2em] opacity-40 mb-12">TIER_03 // SCALE</div>
                 <h3 className="text-4xl font-black text-[var(--isc-dark-sage)] tracking-tighter uppercase mb-2">₹14,999<span className="text-base opacity-40">/MO</span></h3>
                 <div className="text-sm font-bold text-[var(--isc-dark-sage)] opacity-60 mb-12">FOR FULL PRODUCTS</div>
-                
+
                 <ul className="space-y-5 text-[var(--isc-dark-sage)]">
                   <li className="flex items-center gap-3 text-[11px] font-bold uppercase tracking-wide font-black">
                     <div className="w-1.5 h-1.5 bg-[var(--isc-dark-sage)]" />
@@ -786,7 +786,7 @@ assertions:
                   </li>
                 </ul>
               </div>
-              
+
               <Link href="/sign-up" className="w-full py-5 bg-[var(--isc-dark-sage)] text-[var(--isc-sage)] text-center text-[10px] font-bold uppercase tracking-widest hover:scale-105 transition-transform shadow-2xl">
                 Scale_System()
               </Link>
@@ -798,7 +798,7 @@ assertions:
                 <div className="text-[10px] font-bold uppercase tracking-[0.2em] text-[var(--isc-sage)] opacity-40 mb-12">TIER_04 // S1 ENTERPRISE</div>
                 <h3 className="text-4xl font-black tracking-tighter uppercase mb-2">₹74,999<span className="text-base opacity-40">+</span></h3>
                 <div className="text-sm font-bold text-[var(--isc-sage)] opacity-60 mb-12">FOR MISSION CRITICAL</div>
-                
+
                 <ul className="space-y-5">
                   <li className="flex items-center gap-3 text-[11px] font-bold uppercase tracking-wide">
                     <div className="w-1.5 h-1.5 bg-[var(--isc-sage)]" />
@@ -818,13 +818,13 @@ assertions:
                   </li>
                 </ul>
               </div>
-              
+
               <Link href="/contact" className="w-full py-5 border border-[var(--isc-sage)] text-[var(--isc-sage)] text-center text-[10px] font-bold uppercase tracking-widest hover:bg-[var(--isc-sage)] hover:text-[var(--isc-dark-sage)] transition-colors">
                 Contact_S1_Support()
               </Link>
             </div>
           </div>
-          
+
           {/* Billing Note */}
           <div className="bg-[var(--isc-canvas)] px-6 py-8 border-b border-[var(--isc-dark-sage)]/10 text-center">
             <p className="text-[9px] font-bold font-display text-[var(--isc-dark-sage)]/40 uppercase tracking-[0.3em]">

@@ -4,6 +4,7 @@ import { createClient } from "@/lib/supabase/client";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
+import { AuthBranding } from "@/components/AuthBranding";
 
 export default function SignInPage() {
   const router = useRouter();
@@ -28,56 +29,11 @@ export default function SignInPage() {
   }
 
   return (
-    <main className="min-h-screen flex flex-col md:flex-row bg-[var(--isc-canvas)] text-[var(--isc-near-black)]">
-      {/* Branding Column */}
-      <div className="hidden md:flex md:w-1/2 bg-[var(--isc-dark-sage)] text-[var(--isc-canvas)] p-12 lg:p-24 flex-col justify-between relative overflow-hidden">
-        {/* Background Decorative Pattern */}
-        <div className="absolute inset-0 opacity-10 pointer-events-none">
-          <svg width="100%" height="100%" xmlns="http://www.w3.org/2000/svg">
-            <defs>
-              <pattern id="auth-grid" width="60" height="60" patternUnits="userSpaceOnUse">
-                <path d="M 60 0 L 0 0 0 60" fill="none" stroke="var(--isc-sage)" strokeWidth="1" />
-              </pattern>
-            </defs>
-            <rect width="100%" height="100%" fill="url(#auth-grid)" />
-          </svg>
-        </div>
-
-        <div className="relative z-10">
-          <Link href="/" className="inline-flex items-center gap-2 mb-24 group">
-            <div className="w-8 h-8 bg-[var(--isc-sage)] text-[var(--isc-dark-sage)] flex items-center justify-center font-bold rounded-sm group-hover:rotate-90 transition-transform">I</div>
-            <span className="font-display font-bold tracking-tighter text-xl">ISC_CORE</span>
-          </Link>
-
-          <h2 className="font-display text-5xl lg:text-7xl font-bold leading-none tracking-tight mb-8">
-            LOG_IN TO <br />
-            <span className="text-[var(--isc-sage)]">THE CORE.</span>
-          </h2>
-          <p className="max-w-md text-lg opacity-60 leading-relaxed">
-            Resume your signal intelligence operations. Access your pipelines, monitors, and causal traces.
-          </p>
-        </div>
-
-        <div className="relative z-10">
-          <div className="flex gap-1.5 mb-6">
-            <div className="w-2 h-2 rounded-full bg-[var(--isc-sage)] overflow-hidden">
-              <div className="w-full h-full animate-ping bg-[var(--isc-sage)] opacity-75" />
-            </div>
-            <span className="font-display text-[10px] uppercase tracking-widest font-bold text-[var(--isc-sage)]">Connected_Node: US_EAST_1</span>
-          </div>
-          <blockquote className="border-l-2 border-[var(--isc-sage)] pl-6 py-2">
-            <p className="text-sm font-display italic opacity-80">
-              "The capacity to reason with signals in real-time is the definitive edge of modern engineering systems."
-            </p>
-            <footer className="text-[10px] uppercase tracking-widest font-bold mt-4 text-[var(--isc-sage)]">
-              // ISC_ENGINEERING_DOCUMENT
-            </footer>
-          </blockquote>
-        </div>
-      </div>
+    <main className="h-screen overflow-hidden flex flex-col md:flex-row bg-[var(--isc-canvas)] text-[var(--isc-near-black)]">
+      <AuthBranding type="sign-in" />
 
       {/* Form Column */}
-      <div className="flex-1 flex flex-col justify-center items-center p-8 md:p-24 bg-[var(--isc-canvas)]">
+      <div className="flex-1 flex flex-col justify-center items-center p-6 lg:p-12 bg-[var(--isc-canvas)]">
         <div className="w-full max-w-sm">
           <div className="mb-12">
             <div className="font-display text-[10px] uppercase tracking-[0.3em] font-bold text-[var(--isc-dark-sage)] mb-4">
@@ -130,7 +86,7 @@ export default function SignInPage() {
             <button
               type="submit"
               disabled={loading}
-              className="w-full py-4 bg-[var(--isc-dark-sage)] text-[var(--isc-sage)] font-display text-xs uppercase tracking-widest font-bold shadow-xl hover:shadow-[var(--isc-sage)]/20 transition-all hover:-translate-y-0.5 active:translate-y-0 disabled:opacity-50 disabled:cursor-not-allowed group"
+              className="w-full py-4 bg-[var(--isc-dark-sage)] text-[var(--isc-sage)] font-display text-xs uppercase tracking-widest font-bold shadow-xl hover:shadow-[var(--isc-sage)]/40 hover:bg-[var(--isc-near-black)] transition-all duration-300 hover:-translate-y-1 active:translate-y-0 disabled:opacity-50 disabled:cursor-not-allowed group"
             >
               <span className="flex items-center justify-center gap-2">
                 {loading ? "AUTHENTICATING..." : "INITIATE_SESSION()"}
