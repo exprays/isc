@@ -1,3 +1,5 @@
+
+
 import prisma from "@/lib/prisma";
 import { createClient } from "@/lib/supabase/server";
 import { notFound, redirect } from "next/navigation";
@@ -21,6 +23,15 @@ import {
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import {
+  Breadcrumb,
+  BreadcrumbItem,
+  BreadcrumbLink,
+  BreadcrumbList,
+  BreadcrumbPage,
+  BreadcrumbSeparator,
+} from "@/components/ui/breadcrumb";
+import { Cube, CubeIcon } from "@/components/ui/phosphor-icons";
 
 export default async function UnitsPage(props: {
   params: Promise<{ orgSlug: string; projectId: string }>;
@@ -57,37 +68,61 @@ export default async function UnitsPage(props: {
   const totalRuns = project.pipelines.reduce((sum, p) => sum + p._count.runs, 0);
 
   return (
-    <div className="max-w-7xl mx-auto space-y-10 pb-20 animate-in fade-in duration-500">
-      {/* Header */}
-      <section className="flex flex-col md:flex-row justify-between items-start md:items-end gap-6">
-        <div className="space-y-3">
-          <div className="flex items-center gap-2">
-            <Link href={`/dashboard/${orgSlug}/${projectId}`} className="text-[10px] font-bold text-[var(--isc-dark-sage)]/40 hover:text-[var(--isc-dark-sage)] uppercase tracking-[0.3em] transition-colors font-display">
+    <div className="max-w-7xl mx-auto space-y-10 pb-20 animate-in fade-in duration-500 px-4 md:px-0">
+      {/* Breadcrumbs */}
+      <Breadcrumb>
+        <BreadcrumbList>
+          <BreadcrumbItem>
+            <BreadcrumbLink render={<Link href="/dashboard" className="text-[10px] uppercase tracking-widest font-bold" />}>
+              Dashboard
+            </BreadcrumbLink>
+          </BreadcrumbItem>
+          <BreadcrumbSeparator />
+          <BreadcrumbItem>
+            <BreadcrumbLink render={<Link href={`/dashboard/${orgSlug}`} className="text-[10px] uppercase tracking-widest font-bold" />}>
+              {orgSlug}
+            </BreadcrumbLink>
+          </BreadcrumbItem>
+          <BreadcrumbSeparator />
+          <BreadcrumbItem>
+            <BreadcrumbLink render={<Link href={`/dashboard/${orgSlug}/${projectId}`} className="text-[10px] uppercase tracking-widest font-bold" />}>
               {project.name}
-            </Link>
-            <span className="text-[var(--isc-dark-sage)]/20 text-xs">/</span>
-            <span className="text-[10px] font-bold text-[var(--isc-dark-sage)] uppercase tracking-[0.3em] font-display">
+            </BreadcrumbLink>
+          </BreadcrumbItem>
+          <BreadcrumbSeparator />
+          <BreadcrumbItem>
+            <BreadcrumbPage className="text-[10px] uppercase tracking-widest font-bold text-[var(--isc-dark-sage)]">Units</BreadcrumbPage>
+          </BreadcrumbItem>
+        </BreadcrumbList>
+      </Breadcrumb>
+      {/* Header */}
+      <section className="flex flex-col lg:flex-row justify-between items-start lg:items-end gap-6 relative mt-4">
+        <div className="absolute -top-12 -right-4 text-[80px] md:text-[120px] font-display font-black text-[var(--isc-dark-sage)]/[0.03] select-none pointer-events-none">
+          PIPELINES
+        </div>
+
+        <div className="space-y-4 relative z-10">
+          <div className="flex items-center gap-4">
+            <Cube className="size-10 md:size-14 text-[var(--isc-dark-sage)]" />
+            <h1 className="text-4xl md:text-6xl font-display font-black text-[var(--isc-dark-sage)] tracking-tighter uppercase leading-none mt-1">
               Units
-            </span>
+            </h1>
           </div>
-          <h1 className="text-4xl font-display font-bold text-[var(--isc-dark-sage)] tracking-tighter">
-            Pipeline Control
-          </h1>
-          <p className="text-sm text-[var(--isc-dark-sage)]/50 font-body max-w-md">
+          <p className="text-[var(--isc-dark-sage)]/60 font-medium text-sm md:text-base max-w-xl leading-relaxed">
             Composable signal processing DAGs. Filter, transform, and route signals through configurable pipeline units.
           </p>
         </div>
 
-        <div className="flex items-center gap-3">
-          <Link href={`/dashboard/${orgSlug}/${projectId}/units/definitions`}>
-            <Button variant="outline" className="h-10 border-[var(--isc-dark-sage)]/10 text-[var(--isc-dark-sage)] font-bold tracking-widest uppercase text-[9px] px-6 rounded-none bg-white/50 hover:bg-white shadow-sm">
-              <Cpu className="mr-2 size-3.5" />
+        <div className="flex items-center gap-3 relative z-10 w-full lg:w-auto">
+          <Link href={`/dashboard/${orgSlug}/${projectId}/units/definitions`} className="flex-1 lg:flex-none">
+            <Button variant="outline" className="w-full lg:w-auto h-12 border-2 border-[var(--isc-dark-sage)]/10 text-[var(--isc-dark-sage)] font-bold tracking-widest uppercase text-[9px] px-6 rounded-none bg-white hover:bg-[var(--isc-canvas)] hover:border-[var(--isc-dark-sage)]/30 shadow-sm transition-all">
+              <Cpu className="mr-2 size-4" />
               Unit_Registry
             </Button>
           </Link>
-          <Link href={`/dashboard/${orgSlug}/${projectId}/units/new`}>
-            <Button className="h-10 bg-[var(--isc-dark-sage)] text-[var(--isc-sage)] font-bold tracking-[0.2em] uppercase text-[9px] px-8 rounded-none shadow-xl hover:opacity-90 transition-all">
-              <Plus className="mr-2 size-3.5" />
+          <Link href={`/dashboard/${orgSlug}/${projectId}/units/new`} className="flex-1 lg:flex-none">
+            <Button className="w-full lg:w-auto h-12 border-2 border-[var(--isc-dark-sage)] bg-[var(--isc-dark-sage)] text-[var(--isc-sage)] font-bold tracking-[0.2em] uppercase text-[9px] px-8 rounded-none shadow-xl hover:bg-[var(--isc-near-black)] hover:border-[var(--isc-near-black)] transition-all group">
+              <Plus className="mr-2 size-4" />
               New_Pipeline()
             </Button>
           </Link>
@@ -257,15 +292,17 @@ function MetricCard({ icon, label, value, detail, highlight }: {
   icon: React.ReactNode; label: string; value: string; detail: string; highlight?: boolean;
 }) {
   return (
-    <Card className={`rounded-none border border-[var(--isc-dark-sage)]/10 shadow-sm transition-all overflow-hidden ${highlight ? "bg-[var(--isc-dark-sage)] text-[var(--isc-sage)]" : "bg-white"}`}>
-      <CardContent className="p-4">
-        <div className={`flex items-center justify-between mb-4 ${highlight ? "opacity-40" : "opacity-20"}`}>
-          {icon}
-          <div className="text-[8px] font-mono uppercase tracking-[0.2em] font-bold">{detail}</div>
+    <Card className={`rounded-none border-2 border-[var(--isc-dark-sage)]/10 shadow-sm transition-all overflow-hidden ${highlight ? "bg-[var(--isc-dark-sage)] text-[var(--isc-sage)] border-[var(--isc-dark-sage)]" : "bg-white"}`}>
+      <CardContent className="p-5">
+        <div className={`flex items-center justify-between mb-6 ${highlight ? "text-[var(--isc-sage)]" : "text-[var(--isc-dark-sage)]"}`}>
+          <div className={`w-8 h-8 flex items-center justify-center border ${highlight ? "border-[var(--isc-sage)]/30 bg-[var(--isc-sage)]/10" : "border-[var(--isc-dark-sage)]/10 bg-[var(--isc-canvas)]"}`}>
+            {icon}
+          </div>
+          <div className={`text-[9px] font-display uppercase tracking-[0.3em] font-bold ${highlight ? "opacity-60" : "opacity-40"}`}>{detail}</div>
         </div>
-        <div className="space-y-1">
-          <div className="text-2xl font-display font-bold tracking-tighter leading-none">{value}</div>
-          <div className={`text-[9px] font-display font-bold uppercase tracking-[0.2em] ${highlight ? "opacity-40" : "opacity-30"}`}>{label}</div>
+        <div className="space-y-2">
+          <div className="text-4xl font-display font-black tracking-tighter leading-none">{value}</div>
+          <div className={`text-[10px] font-display font-bold uppercase tracking-[0.2em] ${highlight ? "opacity-60" : "opacity-40"}`}>{label}</div>
         </div>
       </CardContent>
     </Card>

@@ -14,7 +14,8 @@ import {
   Database,
   ShieldCheck,
   Zap,
-  X
+  X,
+  Waves
 } from "lucide-react";
 import { SignalStreamView } from "./SignalStream";
 import { SignalConfigPanel } from "./SignalConfigPanel";
@@ -120,19 +121,18 @@ export function SignalsDashboard({
       </Breadcrumb>
 
       {/* Page Header */}
-      <div className="flex flex-col lg:flex-row justify-between items-start lg:items-end gap-6 border-b-2 border-[var(--isc-dark-sage)]/10 pb-8 relative mt-4">
+      <div className="flex flex-col lg:flex-row justify-between items-start lg:items-end gap-6 relative mt-4">
         <div className="absolute -top-12 -right-4 text-[80px] md:text-[120px] font-display font-black text-[var(--isc-dark-sage)]/[0.03] select-none pointer-events-none">
           SIG_CTRL
         </div>
-        
+
         <div className="space-y-4 relative z-10">
-          <div className="inline-flex items-center gap-2 px-3 py-1.5 bg-[var(--isc-dark-sage)] text-[var(--isc-sage)] text-[9px] font-bold font-display uppercase tracking-[0.3em] shadow-sm">
-            <div className="w-1.5 h-1.5 rounded-full bg-[var(--isc-sage)] animate-pulse" />
-            LIVE_MONITOR // {orgSlug.toUpperCase()}
+          <div className="flex items-center gap-4">
+            <Waves className="size-10 md:size-14 text-[var(--isc-dark-sage)]" />
+            <h1 className="text-4xl md:text-6xl font-display font-black text-[var(--isc-dark-sage)] tracking-tighter uppercase leading-none mt-1">
+              Signals
+            </h1>
           </div>
-          <h1 className="text-4xl md:text-6xl font-display font-black text-[var(--isc-dark-sage)] tracking-tighter uppercase leading-none">
-            Signals_
-          </h1>
           <p className="text-[var(--isc-dark-sage)]/60 font-medium text-sm md:text-base max-w-xl leading-relaxed">
             Ingest, observe, configure, and govern your signal pipeline with zero-latency streaming.
           </p>
@@ -210,8 +210,8 @@ export function SignalsDashboard({
       )}
 
       {/* Main Content Tabs */}
-      <Tabs value={activeTab} onValueChange={(v) => setActiveTab(v as Tab)} className="w-full flex-1 flex flex-col overflow-hidden bg-transparent mt-4">
-        <TabsList className="bg-transparent h-auto p-0 flex gap-2 w-full justify-start rounded-none mb-6 shrink-0 overflow-x-auto border-b-2 border-[var(--isc-dark-sage)]/10">
+      <Tabs value={activeTab} onValueChange={(v) => setActiveTab(v as Tab)} className="w-full flex-1 flex flex-col overflow-hidden bg-transparent mt-0">
+        <TabsList className="bg-transparent h-auto flex flex-wrap gap-1 w-full justify-start rounded-none mb-4 shrink-0 border-b-2 border-[var(--isc-dark-sage)]/10 p-0 items-end">
           {visibleTabs.map((tab) => {
             const Icon = tab.icon;
             const isActive = activeTab === tab.id;
@@ -220,12 +220,12 @@ export function SignalsDashboard({
                 key={tab.id}
                 value={tab.id}
                 className={cn(
-                  "flex items-center gap-3 px-6 py-4 text-[11px] font-display font-black uppercase tracking-[0.2em] transition-all relative rounded-none border-b-2 border-transparent shadow-none min-w-max",
-                  "data-[state=active]:bg-[var(--isc-dark-sage)] data-[state=active]:text-[var(--isc-sage)] data-[state=active]:border-[var(--isc-dark-sage)]",
-                  "text-[var(--isc-dark-sage)]/50 hover:text-[var(--isc-dark-sage)] hover:bg-[var(--isc-dark-sage)]/5"
+                  "flex items-center gap-3 px-6 py-2 text-[11px] font-display font-black uppercase tracking-[0.2em] transition-all relative rounded-none border-b-2 border-transparent shadow-none min-w-max -mb-[2px]",
+                  "data-active:bg-[var(--isc-sage)] data-active:text-[var(--isc-dark-sage)] data-active:border-[var(--isc-sage)]",
+                  "text-[var(--isc-dark-sage)]/50 hover:text-[var(--isc-dark-sage)] hover:bg-[var(--isc-sage)]/20"
                 )}
               >
-                <Icon className={cn("size-4", isActive ? "text-[var(--isc-sage)]" : "text-current")} />
+                <Icon className={cn("size-4", isActive ? "text-[var(--isc-dark-sage)]" : "text-current")} />
                 {tab.label}
               </TabsTrigger>
             );
