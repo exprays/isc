@@ -1,0 +1,1 @@
+text-4xl md:text-5xl lg:text-[4rem] font-display text-[#0f172a] leading-[1.1] mb-6 tracking-tight

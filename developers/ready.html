@@ -1,0 +1,940 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ISC — YC Application Package</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@300;400;500;600;700&family=IBM+Plex+Sans:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400&display=swap');
+
+  :root {
+    --sage: #B8C97A;
+    --dark-sage: #2D4A10;
+    --near-black: #1A1F0E;
+    --canvas: #EFF4E4;
+    --surface: #FFFFFF;
+    --alert: #FF4D1C;
+    --mid: #8A9A5B;
+    --muted: #6B7A52;
+    --border: #D4DEB8;
+    --yc: #FF6600;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'IBM Plex Sans', sans-serif;
+    background: var(--canvas);
+    color: var(--near-black);
+    font-size: 15px;
+    line-height: 1.6;
+  }
+
+  /* ── NAVIGATION ── */
+  nav {
+    position: sticky; top: 0; z-index: 100;
+    background: var(--near-black);
+    padding: 0 48px;
+    display: flex; align-items: center; justify-content: space-between;
+    height: 52px;
+    border-bottom: 1px solid #2D3820;
+  }
+  .nav-logo { font-family: 'IBM Plex Mono', monospace; font-weight: 700; color: var(--sage); font-size: 14px; letter-spacing: 0.1em; }
+  .nav-links { display: flex; gap: 32px; }
+  .nav-links a { color: #8A9A5B; font-size: 12px; text-decoration: none; font-family: 'IBM Plex Mono', monospace; letter-spacing: 0.08em; transition: color 0.2s; }
+  .nav-links a:hover { color: var(--sage); }
+  .nav-badge { background: var(--yc); color: white; font-size: 10px; font-weight: 700; font-family: 'IBM Plex Mono', monospace; padding: 4px 10px; letter-spacing: 0.1em; }
+
+  /* ── SECTIONS ── */
+  section { padding: 80px 0; }
+  .container { max-width: 960px; margin: 0 auto; padding: 0 48px; }
+  .section-label {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 10px; font-weight: 600; letter-spacing: 0.2em;
+    color: var(--sage); text-transform: uppercase; margin-bottom: 16px;
+    display: flex; align-items: center; gap: 12px;
+  }
+  .section-label::after { content: ''; flex: 1; max-width: 60px; height: 1px; background: var(--sage); }
+
+  h1,h2,h3 { font-family: 'IBM Plex Mono', monospace; font-weight: 700; }
+  h2 { font-size: 28px; color: var(--dark-sage); margin-bottom: 24px; line-height: 1.3; }
+  h3 { font-size: 15px; color: var(--near-black); margin-bottom: 8px; }
+
+  p { color: #3D4A2A; line-height: 1.75; margin-bottom: 16px; }
+  p:last-child { margin-bottom: 0; }
+
+  /* ── HERO ── */
+  #hero {
+    background: var(--near-black);
+    padding: 100px 0 80px;
+    position: relative; overflow: hidden;
+  }
+  #hero::before {
+    content: '';
+    position: absolute; top: -60px; right: -80px;
+    width: 500px; height: 500px;
+    background: radial-gradient(circle, rgba(184,201,122,0.08) 0%, transparent 70%);
+    pointer-events: none;
+  }
+  .hero-eyebrow {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px; letter-spacing: 0.25em; color: var(--sage);
+    text-transform: uppercase; margin-bottom: 28px;
+    display: flex; align-items: center; gap: 16px;
+  }
+  .hero-eyebrow span { background: var(--yc); color: white; padding: 3px 10px; font-size: 10px; font-weight: 700; }
+  .hero-h1 {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: clamp(36px, 5vw, 56px); font-weight: 700;
+    color: #FFFFFF; line-height: 1.1; margin-bottom: 28px;
+    letter-spacing: -0.02em;
+  }
+  .hero-h1 em { color: var(--sage); font-style: normal; }
+  .hero-sub {
+    font-size: 17px; color: #9AAA7A; line-height: 1.7;
+    max-width: 560px; margin-bottom: 48px;
+    font-weight: 300;
+  }
+  .hero-metrics {
+    display: grid; grid-template-columns: repeat(3, 1fr);
+    gap: 1px; background: #2A3018;
+    border: 1px solid #2A3018; max-width: 540px; margin-bottom: 48px;
+  }
+  .hero-metric {
+    background: #1E2412;
+    padding: 20px 24px;
+  }
+  .hero-metric .num { font-family: 'IBM Plex Mono', monospace; font-size: 28px; font-weight: 700; color: var(--sage); }
+  .hero-metric .label { font-size: 11px; color: #6B7A52; margin-top: 4px; font-family: 'IBM Plex Mono', monospace; letter-spacing: 0.05em; }
+  .hero-one-liner {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 13px; color: #6B7A52;
+    border-left: 2px solid var(--dark-sage);
+    padding-left: 16px; max-width: 540px;
+    line-height: 1.6;
+  }
+
+  /* ── YC ONE-LINER BOX ── */
+  .yc-box {
+    background: var(--yc);
+    padding: 40px 48px;
+    margin: 0 0 0;
+  }
+  .yc-box .label { font-family: 'IBM Plex Mono', monospace; font-size: 10px; letter-spacing: 0.2em; color: rgba(255,255,255,0.7); text-transform: uppercase; margin-bottom: 12px; }
+  .yc-box .statement { font-family: 'IBM Plex Mono', monospace; font-size: 22px; font-weight: 700; color: white; line-height: 1.4; }
+  .yc-box .sub { font-size: 14px; color: rgba(255,255,255,0.8); margin-top: 12px; font-weight: 300; }
+
+  /* ── PROBLEM ── */
+  #problem { background: var(--surface); }
+  .problem-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 2px; background: var(--border); margin-top: 40px; }
+  .problem-card { background: var(--surface); padding: 28px 32px; }
+  .problem-card .icon { font-size: 20px; margin-bottom: 12px; }
+  .problem-card h3 { font-family: 'IBM Plex Mono', monospace; font-size: 13px; font-weight: 600; color: var(--dark-sage); margin-bottom: 8px; }
+  .problem-card p { font-size: 13px; color: var(--muted); margin: 0; }
+
+  .before-after { margin-top: 48px; display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+  .ba-panel { padding: 28px; border: 1px solid var(--border); }
+  .ba-panel.before { border-color: #FFCFC0; background: #FFF8F6; }
+  .ba-panel.after { border-color: #C8D89A; background: #F4F8EC; }
+  .ba-label { font-family: 'IBM Plex Mono', monospace; font-size: 10px; font-weight: 700; letter-spacing: 0.15em; text-transform: uppercase; margin-bottom: 16px; }
+  .ba-panel.before .ba-label { color: var(--alert); }
+  .ba-panel.after .ba-label { color: var(--dark-sage); }
+  .ba-list { list-style: none; }
+  .ba-list li { font-size: 13px; padding: 6px 0; border-bottom: 1px solid rgba(0,0,0,0.05); display: flex; align-items: flex-start; gap: 10px; color: #3D4A2A; }
+  .ba-list li:last-child { border-bottom: none; }
+  .ba-list li::before { font-size: 12px; flex-shrink: 0; margin-top: 1px; }
+  .ba-panel.before .ba-list li::before { content: '✗'; color: var(--alert); }
+  .ba-panel.after .ba-list li::before { content: '✓'; color: var(--dark-sage); }
+
+  /* ── MARKET ── */
+  #market { background: var(--canvas); }
+  .market-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 2px; background: var(--border); margin-top: 40px; }
+  .market-card { background: var(--canvas); padding: 28px 24px; }
+  .market-card .size { font-family: 'IBM Plex Mono', monospace; font-size: 32px; font-weight: 700; color: var(--dark-sage); }
+  .market-card .name { font-family: 'IBM Plex Mono', monospace; font-size: 10px; font-weight: 600; letter-spacing: 0.15em; text-transform: uppercase; color: var(--sage); margin: 6px 0 10px; }
+  .market-card p { font-size: 12px; color: var(--muted); margin: 0; }
+
+  /* ── COMPETITION ── */
+  #competition { background: var(--surface); }
+  .comp-table { width: 100%; border-collapse: collapse; margin-top: 36px; font-size: 13px; }
+  .comp-table th { font-family: 'IBM Plex Mono', monospace; font-size: 10px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); font-weight: 600; padding: 10px 16px; text-align: left; border-bottom: 2px solid var(--border); }
+  .comp-table td { padding: 12px 16px; border-bottom: 1px solid var(--border); vertical-align: top; }
+  .comp-table tr:last-child td { border-bottom: none; }
+  .comp-table tr.isc-row { background: #F4F8EC; }
+  .comp-table tr.isc-row td { font-weight: 500; }
+  .check { color: var(--dark-sage); font-weight: 700; }
+  .cross { color: #CCC; }
+  .partial { color: #E8A020; }
+  .comp-name { font-family: 'IBM Plex Mono', monospace; font-size: 12px; font-weight: 600; }
+  .isc-badge { background: var(--dark-sage); color: white; font-size: 9px; font-family: 'IBM Plex Mono', monospace; padding: 2px 8px; margin-left: 8px; letter-spacing: 0.1em; vertical-align: middle; }
+  .comp-why { font-size: 12px; color: var(--muted); margin-top: 4px; }
+
+  .insight-box { background: var(--near-black); padding: 32px 36px; margin-top: 40px; }
+  .insight-box .label { font-family: 'IBM Plex Mono', monospace; font-size: 10px; letter-spacing: 0.2em; color: var(--sage); text-transform: uppercase; margin-bottom: 12px; }
+  .insight-box p { color: #9AAA7A; font-size: 14px; margin: 0; line-height: 1.7; }
+  .insight-box strong { color: var(--sage); }
+
+  /* ── PRODUCT ── */
+  #product { background: var(--canvas); }
+  .product-grid { display: grid; grid-template-columns: 1fr; gap: 2px; background: var(--border); margin-top: 40px; }
+  .product-row { background: var(--canvas); padding: 28px 32px; display: grid; grid-template-columns: 120px 1fr 200px; gap: 24px; align-items: start; }
+  .product-tag { font-family: 'IBM Plex Mono', monospace; font-size: 11px; font-weight: 700; letter-spacing: 0.15em; color: var(--sage); text-transform: uppercase; padding-top: 2px; }
+  .product-desc h3 { font-family: 'IBM Plex Mono', monospace; font-size: 14px; color: var(--dark-sage); margin-bottom: 6px; }
+  .product-desc p { font-size: 13px; color: var(--muted); margin: 0; }
+  .product-kpi { text-align: right; }
+  .product-kpi .kpi-val { font-family: 'IBM Plex Mono', monospace; font-size: 13px; font-weight: 600; color: var(--dark-sage); }
+  .product-kpi .kpi-label { font-size: 11px; color: var(--muted); margin-top: 2px; }
+  .wedge-tag { background: var(--sage); color: var(--near-black); font-size: 9px; font-family: 'IBM Plex Mono', monospace; font-weight: 700; letter-spacing: 0.1em; padding: 2px 8px; display: inline-block; margin-left: 8px; vertical-align: middle; }
+
+  /* ── GTM ── */
+  #gtm { background: var(--surface); }
+  .gtm-phases { margin-top: 40px; }
+  .gtm-phase { display: grid; grid-template-columns: 100px 1fr; gap: 0; margin-bottom: 0; border-bottom: 1px solid var(--border); padding: 24px 0; }
+  .gtm-phase:last-child { border-bottom: none; }
+  .phase-label { font-family: 'IBM Plex Mono', monospace; font-size: 11px; font-weight: 700; color: var(--sage); padding-top: 2px; letter-spacing: 0.1em; }
+  .phase-content h3 { font-family: 'IBM Plex Mono', monospace; font-size: 13px; color: var(--near-black); margin-bottom: 8px; }
+  .phase-content p { font-size: 13px; color: var(--muted); margin: 0; }
+  .phase-metric { font-family: 'IBM Plex Mono', monospace; font-size: 12px; color: var(--dark-sage); font-weight: 600; margin-top: 8px; }
+
+  /* ── TRACTION ── */
+  #traction { background: var(--canvas); }
+  .traction-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 2px; background: var(--border); margin-top: 40px; }
+  .traction-card { background: var(--canvas); padding: 28px; }
+  .traction-card h3 { font-family: 'IBM Plex Mono', monospace; font-size: 12px; color: var(--dark-sage); margin-bottom: 12px; font-weight: 600; letter-spacing: 0.05em; }
+  .traction-card ul { list-style: none; }
+  .traction-card ul li { font-size: 13px; color: #3D4A2A; padding: 5px 0; border-bottom: 1px solid rgba(0,0,0,0.05); display: flex; align-items: flex-start; gap: 10px; }
+  .traction-card ul li:last-child { border-bottom: none; }
+  .traction-card ul li::before { content: '→'; color: var(--sage); font-family: 'IBM Plex Mono', monospace; font-size: 12px; flex-shrink: 0; }
+
+  /* ── FINANCIALS ── */
+  #financials { background: var(--surface); }
+  .pricing-table { width: 100%; border-collapse: collapse; margin-top: 36px; }
+  .pricing-table th { font-family: 'IBM Plex Mono', monospace; font-size: 10px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); padding: 10px 16px; text-align: left; border-bottom: 2px solid var(--border); }
+  .pricing-table td { padding: 12px 16px; border-bottom: 1px solid var(--border); font-size: 13px; }
+  .pricing-table tr:last-child td { border-bottom: none; }
+  .tier-name { font-family: 'IBM Plex Mono', monospace; font-weight: 700; color: var(--dark-sage); }
+  .mrr-calc { background: #F4F8EC; border: 1px solid var(--border); padding: 28px 32px; margin-top: 32px; }
+  .mrr-row { display: flex; justify-content: space-between; align-items: baseline; padding: 8px 0; border-bottom: 1px solid var(--border); }
+  .mrr-row:last-child { border-bottom: none; font-weight: 700; color: var(--dark-sage); }
+  .mrr-label { font-size: 13px; color: #3D4A2A; }
+  .mrr-val { font-family: 'IBM Plex Mono', monospace; font-size: 14px; color: var(--dark-sage); }
+
+  /* ── YC APPLICATION ── */
+  #yc-app { background: var(--near-black); }
+  #yc-app h2 { color: var(--sage); }
+  .qa-list { margin-top: 40px; }
+  .qa-item { border-bottom: 1px solid #2A3018; padding: 28px 0; }
+  .qa-item:last-child { border-bottom: none; }
+  .qa-q { font-family: 'IBM Plex Mono', monospace; font-size: 12px; font-weight: 600; color: var(--sage); margin-bottom: 12px; letter-spacing: 0.05em; }
+  .qa-a { font-size: 14px; color: #9AAA7A; line-height: 1.75; }
+  .qa-a strong { color: #C8D89A; }
+
+  /* ── RISKS ── */
+  #risks { background: var(--canvas); }
+  .risk-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 2px; background: var(--border); margin-top: 40px; }
+  .risk-card { background: var(--canvas); padding: 24px 28px; }
+  .risk-title { font-family: 'IBM Plex Mono', monospace; font-size: 12px; font-weight: 700; color: var(--alert); margin-bottom: 6px; }
+  .risk-desc { font-size: 13px; color: var(--muted); margin-bottom: 10px; }
+  .risk-mitigation { font-size: 12px; color: var(--dark-sage); font-family: 'IBM Plex Mono', monospace; }
+  .risk-mitigation::before { content: 'MITIGATION: '; font-weight: 700; }
+
+  /* ── FOOTER ── */
+  footer {
+    background: var(--near-black);
+    padding: 48px;
+    text-align: center;
+    border-top: 1px solid #2A3018;
+  }
+  footer .logo { font-family: 'IBM Plex Mono', monospace; font-weight: 700; color: var(--sage); font-size: 18px; letter-spacing: 0.15em; margin-bottom: 8px; }
+  footer .tagline { font-size: 13px; color: #6B7A52; font-family: 'IBM Plex Mono', monospace; }
+
+  /* ── DIVIDER ── */
+  .divider { height: 1px; background: var(--border); }
+
+  /* ── HIGHLIGHT ── */
+  .hl { color: var(--dark-sage); font-weight: 600; }
+  .mono { font-family: 'IBM Plex Mono', monospace; }
+
+  /* scroll reveal */
+  .reveal { opacity: 0; transform: translateY(16px); transition: opacity 0.5s ease, transform 0.5s ease; }
+  .reveal.visible { opacity: 1; transform: none; }
+
+  @media (max-width: 700px) {
+    .container { padding: 0 24px; }
+    .hero-metrics, .problem-grid, .market-grid, .before-after,
+    .traction-grid, .risk-grid { grid-template-columns: 1fr; }
+    .product-row { grid-template-columns: 1fr; }
+    .comp-table { font-size: 11px; }
+    nav { padding: 0 24px; }
+    nav .nav-links { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-logo">ISC · INTEGRATED SIGNAL CORE</div>
+  <div class="nav-links">
+    <a href="#problem">Problem</a>
+    <a href="#market">Market</a>
+    <a href="#competition">Competition</a>
+    <a href="#product">Product</a>
+    <a href="#financials">Financials</a>
+    <a href="#yc-app">YC Answers</a>
+  </div>
+  <div class="nav-badge">YC PACKAGE v1.0</div>
+</nav>
+
+<!-- HERO -->
+<section id="hero">
+  <div class="container">
+    <div class="hero-eyebrow">
+      <span>YC APPLICATION READY</span>
+      PITCH DOCUMENT · APRIL 2026
+    </div>
+    <h1 class="hero-h1">
+      Every system talks.<br>
+      Nobody can <em>hear</em> it.
+    </h1>
+    <p class="hero-sub">
+      ISC is the signal intelligence platform that makes every event your distributed system emits legible, routable, and actionable — without changing your code.
+    </p>
+    <div class="hero-metrics">
+      <div class="hero-metric">
+        <div class="num">$12B</div>
+        <div class="label">TAM · observability</div>
+      </div>
+      <div class="hero-metric">
+        <div class="num">54wk</div>
+        <div class="label">to full platform GA</div>
+      </div>
+      <div class="hero-metric">
+        <div class="num">₹75K</div>
+        <div class="label">S1 enterprise / mo</div>
+      </div>
+    </div>
+    <div class="hero-one-liner">
+      "We are building the infrastructure layer for distributed system events —<br>
+      the thing that Datadog forgot to build when they chose metrics over meaning."
+    </div>
+  </div>
+</section>
+
+<!-- YC ONE-LINER -->
+<div class="yc-box">
+  <div class="container">
+    <div class="label">YC ONE-LINER (60 WORDS MAX)</div>
+    <div class="statement">ISC makes distributed system events intelligent. Engineers send us signals from any source — GitHub, Stripe, sensors, microservices — and we give them a live stream, causal trace, drag-and-drop processing pipeline, and time-machine replay. Think "Stripe for event infrastructure." We charge on volume; enterprise pays ₹75K/mo for compliance and dedicated clusters.</div>
+    <div class="sub">Use this verbatim in the YC application Company Description field.</div>
+  </div>
+</div>
+
+<!-- PROBLEM -->
+<section id="problem">
+  <div class="container reveal">
+    <div class="section-label">01 · The Problem</div>
+    <h2>Distributed systems emit thousands of events per second. Engineers are blind to 99% of them.</h2>
+    <p>Every microservice, webhook, sensor, and payment processor constantly emits events. These events are the <span class="hl">actual truth</span> of what's happening in a system — but they're scattered across 12 different tools, logged as unstructured text, and impossible to correlate when something goes wrong.</p>
+    <p>The $12B observability market attacked this with <strong>metrics</strong> (Datadog), <strong>logs</strong> (Datadog again), and <strong>traces</strong> (Honeycomb). None of them treat the <em>event itself</em> as a first-class primitive with schema, lineage, and routing logic attached.</p>
+
+    <div class="problem-grid">
+      <div class="problem-card">
+        <div class="icon">🕳️</div>
+        <h3>The Black Hole Problem</h3>
+        <p>A Stripe payment.failed event fires. Three microservices need to know. One logs it. One misses it. One retries it twice. No one knows what actually happened without a 2-hour war room.</p>
+      </div>
+      <div class="problem-card">
+        <div class="icon">🧩</div>
+        <h3>The Franken-Stack Problem</h3>
+        <p>Datadog for metrics. PagerDuty for alerts. Kafka for queueing. Zapier for routing. n8n for pipelines. Every company builds the same event plumbing from scratch, 5 tools at a time.</p>
+      </div>
+      <div class="problem-card">
+        <div class="icon">🔦</div>
+        <h3>The Post-Mortem Problem</h3>
+        <p>When incidents happen, engineers reconstruct events by hand — combing logs, Slack messages, and dashboards. There's no causal replay. No time machine. Every RCA starts from zero.</p>
+      </div>
+      <div class="problem-card">
+        <div class="icon">🧱</div>
+        <h3>The Integration Tax</h3>
+        <p>Engineering teams spend 20–30% of sprint capacity building and maintaining internal event routing, retry logic, and webhook plumbing. This is undifferentiated infrastructure work.</p>
+      </div>
+    </div>
+
+    <div class="before-after">
+      <div class="ba-panel before">
+        <div class="ba-label">Before ISC</div>
+        <ul class="ba-list">
+          <li>Stripe webhook fires — 3 services need it, 1 misses it</li>
+          <li>On-call engineer digs through Datadog, Cloudwatch, Splunk</li>
+          <li>Custom retry logic in every service</li>
+          <li>No way to replay events after a bug deploy</li>
+          <li>Schema changes silently break downstream consumers</li>
+          <li>RCA takes 4 hours, post-mortem takes a day</li>
+          <li>Engineering builds webhook plumbing every new integration</li>
+        </ul>
+      </div>
+      <div class="ba-panel after">
+        <div class="ba-label">After ISC</div>
+        <ul class="ba-list">
+          <li>All sources route to ISC — one pipe, all signals</li>
+          <li>Live stream + causal lineage in the dashboard instantly</li>
+          <li>Adaptive retry with dead-letter queue, no custom code</li>
+          <li>Replay any window of signals through the pipeline</li>
+          <li>Schema drift detected automatically, alerts fire</li>
+          <li>RCA in 10 minutes using causal trace + time machine</li>
+          <li>New integrations in minutes via connector library</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- MARKET -->
+<section id="market">
+  <div class="container reveal">
+    <div class="section-label">02 · Market Size</div>
+    <h2>Three adjacent markets. ISC sits at the intersection of all three.</h2>
+    <p>ISC doesn't fit neatly into one market — which is a feature, not a bug. It competes for budget from observability, integration, and developer tooling simultaneously.</p>
+
+    <div class="market-grid">
+      <div class="market-card">
+        <div class="size">$12B</div>
+        <div class="name">Observability · TAM</div>
+        <p>Datadog, New Relic, Honeycomb, Grafana. Growing 18% YoY. ISC captures event-native monitoring budget.</p>
+      </div>
+      <div class="market-card">
+        <div class="size">$6B</div>
+        <div class="name">Integration Platforms · TAM</div>
+        <p>MuleSoft, Zapier, Workato, Hookdeck, Inngest. ISC is the developer-grade, code-native alternative.</p>
+      </div>
+      <div class="market-card">
+        <div class="size">$4B</div>
+        <div class="name">Event Streaming · TAM</div>
+        <p>Confluent/Kafka, AWS EventBridge, GCP Pub/Sub. ISC adds the intelligence layer on top of raw streaming.</p>
+      </div>
+    </div>
+
+    <div class="insight-box" style="margin-top:40px;">
+      <div class="label">Market Insight for YC Application</div>
+      <p>The insight YC partners respond to: <strong>observability tools measure what systems do, but not what events mean.</strong> Datadog's $30B valuation was built on metrics and logs — both of which are derivatives of events. ISC goes upstream. Every metric is derived from an event. Every log is an event. By owning the event layer, ISC can expand into observability, alerting, and analytics over time. The market is the entire surface area of distributed computing.</p>
+    </div>
+  </div>
+</section>
+
+<!-- COMPETITION -->
+<section id="competition">
+  <div class="container reveal">
+    <div class="section-label">03 · Competition & Differentiation</div>
+    <h2>The honest competitive map. Here's why everyone else gets this wrong.</h2>
+
+    <table class="comp-table">
+      <thead>
+        <tr>
+          <th>Tool</th>
+          <th>Live Stream</th>
+          <th>Causal Lineage</th>
+          <th>Pipeline Builder</th>
+          <th>Time Machine Replay</th>
+          <th>Signal Schema</th>
+          <th>Why We Win</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr class="isc-row">
+          <td><span class="comp-name">ISC <span class="isc-badge">US</span></span></td>
+          <td class="check">✓</td>
+          <td class="check">✓</td>
+          <td class="check">✓</td>
+          <td class="check">✓</td>
+          <td class="check">✓</td>
+          <td style="font-size:12px; color:var(--dark-sage);">All five in one platform with a canonical Signal primitive</td>
+        </tr>
+        <tr>
+          <td>
+            <span class="comp-name">Datadog</span>
+            <div class="comp-why">Metric-centric. Events are second-class citizens.</div>
+          </td>
+          <td class="cross">✗</td>
+          <td class="cross">✗</td>
+          <td class="cross">✗</td>
+          <td class="partial">~</td>
+          <td class="cross">✗</td>
+          <td style="font-size:12px; color:var(--muted);">ISC is the signal layer Datadog agents report into</td>
+        </tr>
+        <tr>
+          <td>
+            <span class="comp-name">Honeycomb</span>
+            <div class="comp-why">Traces and query, not routing or processing.</div>
+          </td>
+          <td class="partial">~</td>
+          <td class="partial">~</td>
+          <td class="cross">✗</td>
+          <td class="cross">✗</td>
+          <td class="cross">✗</td>
+          <td style="font-size:12px; color:var(--muted);">Query after the fact vs. ISC's live processing</td>
+        </tr>
+        <tr>
+          <td>
+            <span class="comp-name">Inngest</span>
+            <div class="comp-why">Event-driven functions, not signal intelligence.</div>
+          </td>
+          <td class="cross">✗</td>
+          <td class="cross">✗</td>
+          <td class="partial">~</td>
+          <td class="partial">~</td>
+          <td class="cross">✗</td>
+          <td style="font-size:12px; color:var(--muted);">ISC is the infrastructure Inngest runs on top of</td>
+        </tr>
+        <tr>
+          <td>
+            <span class="comp-name">Hookdeck</span>
+            <div class="comp-why">Webhook delivery only. No schema, no pipeline.</div>
+          </td>
+          <td class="partial">~</td>
+          <td class="cross">✗</td>
+          <td class="cross">✗</td>
+          <td class="partial">~</td>
+          <td class="cross">✗</td>
+          <td style="font-size:12px; color:var(--muted);">Webhooks are one source type in ISC's connector library</td>
+        </tr>
+        <tr>
+          <td>
+            <span class="comp-name">Confluent / Kafka</span>
+            <div class="comp-why">Raw stream, no intelligence or UI.</div>
+          </td>
+          <td class="cross">✗</td>
+          <td class="cross">✗</td>
+          <td class="cross">✗</td>
+          <td class="cross">✗</td>
+          <td class="cross">✗</td>
+          <td style="font-size:12px; color:var(--muted);">ISC adds intelligence on top — or replaces for SMB</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div class="insight-box">
+      <div class="label">The Real Competitive Insight</div>
+      <p>No competitor has built a <strong>canonical event primitive</strong>. Datadog's "events" are just log annotations. Kafka's messages have no schema enforcement, no lineage, no causal linking. Honeycomb's traces are powerful but not routable. <strong>ISC's Signal struct — with ID, Source, Type, TraceID, ParentID, SchemaVersion, and TTL — is a 10-year defensible abstraction.</strong> Once engineers' systems emit signals in ISC's schema, migration cost becomes enormous. This is the Stripe/Twilio model: become the canonical protocol for your primitive.</p>
+    </div>
+  </div>
+</section>
+
+<!-- PRODUCT -->
+<section id="product">
+  <div class="container reveal">
+    <div class="section-label">04 · The Five Products</div>
+    <h2>One platform. Five products. Each one adds a new revenue surface.</h2>
+    <p>The five-product structure isn't complexity — it's expansion revenue locked in from day one. Each tier unlocks the next product surface.</p>
+
+    <div class="product-grid">
+      <div class="product-row">
+        <div class="product-tag">SIGNALS <span class="wedge-tag">WEDGE</span></div>
+        <div class="product-desc">
+          <h3>Universal signal capture + live streaming</h3>
+          <p>Any source, any shape. Real-time stream in the dashboard. Causal lineage tree with one click. This is the "wow moment" that converts free → paid.</p>
+        </div>
+        <div class="product-kpi">
+          <div class="kpi-val">Free + Builder</div>
+          <div class="kpi-label">entry point for all tiers</div>
+        </div>
+      </div>
+      <div class="product-row">
+        <div class="product-tag">INTEGRATION</div>
+        <div class="product-desc">
+          <h3>Two-way connector framework with adaptive retry</h3>
+          <p>GitHub, Stripe, PagerDuty, MQTT, AWS EventBridge. Delivery guarantees, dead-letter queue, availability pattern learning. Replaces months of custom webhook plumbing.</p>
+        </div>
+        <div class="product-kpi">
+          <div class="kpi-val">Builder tier unlock</div>
+          <div class="kpi-label">₹3,999/mo</div>
+        </div>
+      </div>
+      <div class="product-row">
+        <div class="product-tag">UNITS</div>
+        <div class="product-desc">
+          <h3>Composable DAG pipeline builder</h3>
+          <p>Filter, Transform, Enrich, Branch, Aggregate, Delay — drag-and-drop on a React Flow canvas. Shadow mode: test new pipeline versions against live traffic before deploying.</p>
+        </div>
+        <div class="product-kpi">
+          <div class="kpi-val">Scale tier unlock</div>
+          <div class="kpi-label">₹14,999/mo</div>
+        </div>
+      </div>
+      <div class="product-row">
+        <div class="product-tag">LABS</div>
+        <div class="product-desc">
+          <h3>Signal time machine + causal replay</h3>
+          <p>Scrub back to any point in time. Replay exact signal sequences through any pipeline version. Inject chaos. The tool that makes 10-minute RCA possible.</p>
+        </div>
+        <div class="product-kpi">
+          <div class="kpi-val">Scale tier unlock</div>
+          <div class="kpi-label">₹14,999/mo</div>
+        </div>
+      </div>
+      <div class="product-row">
+        <div class="product-tag">S1</div>
+        <div class="product-desc">
+          <h3>Hardened enterprise tier</h3>
+          <p>Dedicated GCP cluster per org. PII redaction at ingest. CMEK encryption. Hash-chained audit log. Terraform provider. CLI. SOC 2-ready. This is where the revenue lives.</p>
+        </div>
+        <div class="product-kpi">
+          <div class="kpi-val">S1 Enterprise</div>
+          <div class="kpi-label">₹74,999/mo+</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- GTM -->
+<section id="gtm">
+  <div class="container reveal">
+    <div class="section-label">05 · Go-To-Market Strategy</div>
+    <h2>Bottom-up PLG into enterprise. The Datadog playbook, but signal-native.</h2>
+
+    <div class="gtm-phases">
+      <div class="gtm-phase">
+        <div class="phase-label">NOW<br>0–3mo</div>
+        <div class="phase-content">
+          <h3>Seed the developer community</h3>
+          <p>Open-source the ISC SDK (Go + TypeScript). Ship a public Changelog.so-style demo that streams real ISC signals publicly. Post the "signal primitive" concept on Hacker News. Every GitHub repo that adds the SDK is a lead. Target: 500 GitHub stars, 50 beta signups, 10 active signal-sending projects within 90 days.</p>
+          <div class="phase-metric">Target → 10 paying teams by day 90</div>
+        </div>
+      </div>
+      <div class="gtm-phase">
+        <div class="phase-label">EARLY<br>3–9mo</div>
+        <div class="phase-content">
+          <h3>Convert indie devs → startup engineering teams</h3>
+          <p>Publish deeply technical content: "How we replaced 3 Datadog dashboards with ISC signals." Partner with Railway, Supabase, and Vercel on ecosystem integrations (native ISC connectors in their marketplaces). Builder tier should convert at 8–12% of active free users. Target MRR: ₹5L–₹15L.</p>
+          <div class="phase-metric">Target → ₹15L MRR, 2 S1 pilots</div>
+        </div>
+      </div>
+      <div class="gtm-phase">
+        <div class="phase-label">SCALE<br>9–18mo</div>
+        <div class="phase-content">
+          <h3>Enterprise motion via S1 compliance story</h3>
+          <p>S1 is the enterprise wedge: CMEK + audit log + Terraform provider checks the boxes for fintech, healthtech, and regulated industries. One S1 customer at ₹75K/mo = 19 Scale customers. First 5 S1 logos are the sales pitch. Build case studies, get SOC 2 Type II, hire first enterprise AE.</p>
+          <div class="phase-metric">Target → 5 S1 logos, ₹1Cr ARR</div>
+        </div>
+      </div>
+      <div class="gtm-phase">
+        <div class="phase-label">MOAT<br>18mo+</div>
+        <div class="phase-content">
+          <h3>Unit Marketplace — the AppStore lock-in</h3>
+          <p>Third-party unit developers publish paid processing units to the marketplace (AI enrichment, domain-specific transforms, compliance filters). ISC takes 20% rev share. Network effects kick in: more units → more teams → more signals → better signal schema intelligence. This is the durable competitive moat.</p>
+          <div class="phase-metric">Target → ₹5Cr ARR, marketplace launch</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- TRACTION -->
+<section id="traction">
+  <div class="container reveal">
+    <div class="section-label">06 · Traction Roadmap</div>
+    <h2>What to show YC. What to build before you apply.</h2>
+    <p>YC evaluates traction more than anything else. If you apply without the items below, expect a rejection. This is the 90-day traction sprint plan.</p>
+
+    <div class="traction-grid">
+      <div class="traction-card">
+        <h3>MUST HAVE BEFORE APPLYING</h3>
+        <ul>
+          <li>At least 3 companies sending real signals daily (even if free)</li>
+          <li>A live demo URL where a partner can watch signals stream in real-time</li>
+          <li>At least 1 paying customer (even ₹3,999/mo Builder)</li>
+          <li>Total signal volume: 100K+ signals ingested to date</li>
+          <li>A 2-minute demo video showing the "wow moment" (live stream → inspect → trace)</li>
+          <li>One clear customer quote about what changed for their team</li>
+        </ul>
+      </div>
+      <div class="traction-card">
+        <h3>STRONG-TO-HAVE SIGNALS (PUN INTENDED)</h3>
+        <ul>
+          <li>GitHub SDK repo with 200+ stars</li>
+          <li>A technical blog post with 5K+ reads (HN front page ideal)</li>
+          <li>Pipeline to 2 S1 enterprise conversations already in progress</li>
+          <li>Measurable retention: 60%+ of beta users still active after 30 days</li>
+          <li>Founder has spoken to 50+ engineers about the pain — show your research</li>
+          <li>One big-name integration live: Stripe or GitHub connector shipping</li>
+        </ul>
+      </div>
+      <div class="traction-card">
+        <h3>HOW TO GET FIRST 10 USERS FAST</h3>
+        <ul>
+          <li>Personal outreach to 30 backend engineers you know — ask them to pipe one webhook into ISC</li>
+          <li>Post in Railway, Supabase, and Vercel Discord communities</li>
+          <li>Build a "GitHub webhook → ISC → Slack" demo in 5 minutes and post it</li>
+          <li>Offer free pipeline setup for any startup willing to share feedback publicly</li>
+          <li>YC alumni network: find 5 YC startups who need event infrastructure</li>
+        </ul>
+      </div>
+      <div class="traction-card">
+        <h3>METRICS YC WILL ASK ABOUT</h3>
+        <ul>
+          <li>Signals ingested per day (and week-over-week growth rate)</li>
+          <li>Number of active projects (projects that sent a signal in last 7 days)</li>
+          <li>Free → paid conversion rate</li>
+          <li>MRR and MoM growth</li>
+          <li>NPS or equivalent qualitative retention signal</li>
+          <li>Time-to-first-signal for new signups (your activation metric)</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FINANCIALS -->
+<section id="financials">
+  <div class="container reveal">
+    <div class="section-label">07 · Financials & Unit Economics</div>
+    <h2>The math is clean. One S1 customer = 19 Scale customers.</h2>
+
+    <table class="pricing-table">
+      <thead>
+        <tr>
+          <th>Tier</th>
+          <th>Price (INR)</th>
+          <th>Price (USD)</th>
+          <th>Signals/mo</th>
+          <th>Target Segment</th>
+          <th>YC-Batch Goal</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><span class="tier-name">Free</span></td>
+          <td>₹0</td>
+          <td>$0</td>
+          <td>10,000</td>
+          <td>Side projects, evaluation</td>
+          <td>200+ active free users</td>
+        </tr>
+        <tr>
+          <td><span class="tier-name">Builder</span></td>
+          <td>₹3,999/mo</td>
+          <td>$49/mo</td>
+          <td>1,000,000</td>
+          <td>Startups, indie devs</td>
+          <td>30 customers</td>
+        </tr>
+        <tr>
+          <td><span class="tier-name">Scale</span></td>
+          <td>₹14,999/mo</td>
+          <td>$179/mo</td>
+          <td>10,000,000</td>
+          <td>Growth-stage engineering teams</td>
+          <td>10 customers</td>
+        </tr>
+        <tr>
+          <td><span class="tier-name">S1</span></td>
+          <td>₹74,999/mo+</td>
+          <td>$899/mo+</td>
+          <td>Unlimited</td>
+          <td>Enterprise, regulated industries</td>
+          <td>2 customers</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div class="mrr-calc">
+      <div style="font-family:'IBM Plex Mono',monospace; font-size:11px; letter-spacing:0.15em; color:var(--muted); text-transform:uppercase; margin-bottom:20px;">YC DEMO DAY TARGET MRR SCENARIO</div>
+      <div class="mrr-row">
+        <span class="mrr-label">30× Builder @ ₹3,999/mo</span>
+        <span class="mrr-val">₹1,19,970</span>
+      </div>
+      <div class="mrr-row">
+        <span class="mrr-label">10× Scale @ ₹14,999/mo</span>
+        <span class="mrr-val">₹1,49,990</span>
+      </div>
+      <div class="mrr-row">
+        <span class="mrr-label">2× S1 @ ₹74,999/mo</span>
+        <span class="mrr-val">₹1,49,998</span>
+      </div>
+      <div class="mrr-row">
+        <span class="mrr-label" style="font-weight:700; font-size:14px; color:var(--dark-sage);">Total MRR at Demo Day</span>
+        <span class="mrr-val" style="font-size:18px; font-weight:700;">₹4,19,958 (~$5,000)</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- YC APPLICATION ANSWERS -->
+<section id="yc-app">
+  <div class="container reveal">
+    <div class="section-label" style="color:var(--sage)">08 · YC Application — Draft Answers</div>
+    <h2>The exact answers to every critical YC question.</h2>
+
+    <div class="qa-list">
+      <div class="qa-item">
+        <div class="qa-q">Q: Describe what your company does in 50 characters or less.</div>
+        <div class="qa-a"><strong>Signal intelligence for distributed systems.</strong></div>
+      </div>
+
+      <div class="qa-item">
+        <div class="qa-q">Q: What does your company do? (150 words)</div>
+        <div class="qa-a">
+          ISC (Integrated Signal Core) is the infrastructure layer for distributed system events. Every microservice, webhook, payment processor, and IoT sensor your system runs already emits events constantly — but those events are scattered across Datadog, Splunk, Kafka, and a dozen custom webhook handlers no one fully understands.<br><br>
+          ISC captures every event as a typed <strong>Signal</strong> — with schema, causal lineage, routing tags, and lifecycle — and gives engineering teams a live stream dashboard, a drag-and-drop processing pipeline, and a time-machine replay tool for debugging incidents.<br><br>
+          <strong>We are the event primitive that Stripe is to payments and Twilio is to messaging.</strong> Engineers add 3 lines of SDK code, or point an existing webhook at our ingest URL, and within minutes their entire system becomes legible. No vendor lock-in, no re-architecture required.
+        </div>
+      </div>
+
+      <div class="qa-item">
+        <div class="qa-q">Q: What is your company's biggest competitor and how are you different?</div>
+        <div class="qa-a">
+          Our most direct competitor is <strong>Datadog</strong> — but Datadog is metric-centric. Events in Datadog are second-class annotations on metrics and logs. There's no causal lineage, no schema enforcement, no pipeline processing, no time-machine replay.<br><br>
+          The deeper answer: <strong>no one has built a canonical event primitive for distributed systems.</strong> Kafka gives you raw message streaming — no schema, no UI, no intelligence. Honeycomb gives you query power after the fact. Inngest gives you event-driven function execution but not signal observability. Hookdeck handles webhook delivery but nothing else.<br><br>
+          ISC is the first platform where the <em>event itself</em> is the core abstraction — typed, routable, traceable, and processable. Once a system emits ISC Signals, every product layer (streaming, pipelines, replay, compliance) activates immediately. No other platform offers all five capabilities on a single event schema.
+        </div>
+      </div>
+
+      <div class="qa-item">
+        <div class="qa-q">Q: Why is now the right time for this company?</div>
+        <div class="qa-a">
+          Three forces converge in 2026:<br><br>
+          <strong>1. Microservices matured, observability didn't.</strong> The shift to distributed architectures is complete — most engineering teams run 10–100 services. But observability tooling still treats the system like a monolith with a metrics dashboard. The event-driven reality of modern systems has no native tooling.<br><br>
+          <strong>2. AI demand for structured event data.</strong> Every AI-powered product — anomaly detection, incident prediction, auto-remediation — needs clean, structured event streams. ISC's typed Signal schema is the ideal upstream data source for AI workloads. The AI infrastructure wave creates massive demand for what ISC produces.<br><br>
+          <strong>3. Developer tooling market matured to the right price point.</strong> Datadog at $30B/year created ceiling room. Developers now pay $49–$179/mo for infrastructure tools without blinking. ISC's pricing is perfectly positioned for this expectation.
+        </div>
+      </div>
+
+      <div class="qa-item">
+        <div class="qa-q">Q: How does your company make money?</div>
+        <div class="qa-a">
+          Volume-based SaaS subscriptions, billed monthly via Razorpay.<br><br>
+          <strong>Builder (₹3,999/mo / $49)</strong> — 1M signals, 5 sources, Integration product unlocked. Entry-level for funded startups.<br>
+          <strong>Scale (₹14,999/mo / $179)</strong> — 10M signals, all five products including UNITS pipeline builder and LABS time machine. Target: growth-stage engineering teams of 5–50.<br>
+          <strong>S1 (₹74,999/mo+ / $899+)</strong> — Unlimited signals, dedicated cluster, PII compliance, CMEK, Terraform provider. Target: fintech, healthtech, enterprise. Each S1 customer contributes more ARR than 19 Scale customers. <strong>S1 is where ISC becomes a real business.</strong>
+        </div>
+      </div>
+
+      <div class="qa-item">
+        <div class="qa-q">Q: What's the worst thing that could happen? (Be honest.)</div>
+        <div class="qa-a">
+          <strong>Datadog ships "Signal Mode."</strong> If Datadog releases a first-class event primitive with routing and replay, they have distribution advantages we cannot match directly. Our defense: the canonical Signal schema and SDK ecosystem create migration cost. Datadog is a $30B company optimizing an existing business model — they won't pivot the core product architecture quickly. We have a 2–3 year window before they respond, and by then ISC should have 500+ companies locked into the Signal schema.<br><br>
+          <strong>Kafka/Confluent comes downstream.</strong> Less likely — they are infrastructure, we are intelligence. But we should watch for Confluent building a UI and pipeline layer. Our response: move up the value stack with AI enrichment and the Unit Marketplace before they arrive.
+        </div>
+      </div>
+
+      <div class="qa-item">
+        <div class="qa-q">Q: Who are the founders and why are you the ones to build this?</div>
+        <div class="qa-a">
+          <em>[Fill in your actual background here — this is the template framing:]</em><br><br>
+          The founders have lived this problem. <strong>[Founder 1]</strong> spent [X] years at [company] building event infrastructure from scratch — they personally built the retry logic, webhook handler, and dead-letter queue that ISC now replaces as a product. <strong>[Founder 2]</strong> built [relevant prior work] and understands the enterprise compliance requirements that make S1 defensible.<br><br>
+          We've already spoken to 50+ engineers at companies ranging from 2-person startups to 500-person engineering orgs. The pain is universal: distributed systems are opaque, event routing is DIY, and post-incident RCA is tribal knowledge. We are the engineers who were supposed to build this at their last company but couldn't because it wasn't the core product.
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- RISKS -->
+<section id="risks">
+  <div class="container reveal">
+    <div class="section-label">09 · Honest Risk Assessment</div>
+    <h2>The risks are real. Here's how we think about them.</h2>
+
+    <div class="risk-grid">
+      <div class="risk-card">
+        <div class="risk-title">SIGNAL STORAGE AT SCALE</div>
+        <div class="risk-desc">Supabase Postgres may not handle 10M+ signals/month per customer with low query latency. This is an open architectural decision that must be resolved in Phase 1, not Phase 5.</div>
+        <div class="risk-mitigation">Evaluate TimescaleDB extension on Supabase by week 8. If p99 query latency exceeds 200ms at 1M signals, migrate hot storage to ClickHouse. Keep Postgres for billing and auth.</div>
+      </div>
+      <div class="risk-card">
+        <div class="risk-title">REDIS PUBSUB CEILING</div>
+        <div class="risk-desc">Upstash Redis pub/sub may not scale for 100+ concurrent WebSocket clients receiving high-volume signal streams. Fan-out latency will degrade under load.</div>
+        <div class="risk-mitigation">Load test WebSocket hub at 100 concurrent connections and 10K signals/sec before Phase 1 beta. If ceiling hit, evaluate GCP Pub/Sub or Kafka (Confluent Serverless) as the fan-out layer.</div>
+      </div>
+      <div class="risk-card">
+        <div class="risk-title">FREE TIER ABUSE</div>
+        <div class="risk-desc">10K signals free is generous enough to be useful but may attract developers who never convert, creating hosting cost without revenue.</div>
+        <div class="risk-mitigation">Monitor cost-per-free-user weekly. If CAC exceeds ₹200/user, reduce free tier to 5K signals or gate on email verification + GitHub OAuth (quality signal filter).</div>
+      </div>
+      <div class="risk-card">
+        <div class="risk-title">54-WEEK TIMELINE IS TOO LONG</div>
+        <div class="risk-desc">The current phased plan puts UNITS at week 34 and S1 at week 54. For a YC batch starting in June, Demo Day revenue must come from Builder and Scale — S1 won't be GA.</div>
+        <div class="risk-mitigation">Parallelize Phase 1 + 2. Ship SIGNALS + INTEGRATION by week 16 with a skeleton UNITS builder. Start S1 pilot conversations at week 20 with manual provisioning before automation is built.</div>
+      </div>
+      <div class="risk-card">
+        <div class="risk-title">INDIA-FIRST PRICING LIMITS STORY</div>
+        <div class="risk-desc">INR pricing and Razorpay-first billing signals an Indian market focus to YC partners evaluating global potential. $49/mo feels too cheap for the value delivered.</div>
+        <div class="risk-mitigation">Lead with USD pricing in all YC materials. ₹3,999 = $49 is fine positioning but call it "$49/mo" not "₹3,999/mo" in the application. Ensure Razorpay International handles USD billing smoothly from day one.</div>
+      </div>
+      <div class="risk-card">
+        <div class="risk-title">NO TRACTION YET</div>
+        <div class="risk-desc">The document is v0.1.0 — this is pre-product. YC rarely funds pure ideas without any signal of customer interest or traction.</div>
+        <div class="risk-mitigation">Get 3 companies sending signals in the next 30 days. Even 3 friends' side projects count. The number of projects sending signals weekly is the single most important metric to show YC.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- AI INTEGRATIONS -->
+<section style="background: var(--surface); padding: 80px 0;">
+  <div class="container reveal">
+    <div class="section-label">10 · AI Integration Roadmap</div>
+    <h2>The AI layer turns ISC from a tool into a platform moat.</h2>
+    <p>ISC's typed Signal schema is the ideal input for AI-powered operations. Every signal has source, type, payload, timing, and lineage — structured data that LLMs and ML models can immediately work with. Here's the AI roadmap in priority order.</p>
+
+    <div style="margin-top: 40px; display: grid; grid-template-columns: 1fr 1fr; gap: 2px; background: var(--border);">
+      <div style="background: var(--surface); padding: 28px;">
+        <div style="font-family:'IBM Plex Mono',monospace; font-size:10px; font-weight:700; letter-spacing:0.15em; color:var(--sage); text-transform:uppercase; margin-bottom:8px;">PHASE 2 · Quick Win</div>
+        <h3 style="font-family:'IBM Plex Mono',monospace; font-size:13px; margin-bottom:8px;">Natural Language Signal Query</h3>
+        <p style="font-size:13px; color:var(--muted); margin:0;">"Show me all failed Stripe payments over $1000 in the last hour" → Claude translates to CEL filter expression. No query language to learn. Reduces time-to-insight from minutes to seconds.</p>
+      </div>
+      <div style="background: var(--surface); padding: 28px;">
+        <div style="font-family:'IBM Plex Mono',monospace; font-size:10px; font-weight:700; letter-spacing:0.15em; color:var(--sage); text-transform:uppercase; margin-bottom:8px;">PHASE 3 · Differentiator</div>
+        <h3 style="font-family:'IBM Plex Mono',monospace; font-size:13px; margin-bottom:8px;">Anomaly Detection Unit</h3>
+        <p style="font-size:13px; color:var(--muted); margin:0;">A native UNITS unit that runs a streaming ML model over signal volume, payload values, and latency. Auto-flags deviations from learned baselines. No configuration needed — learns from your signals.</p>
+      </div>
+      <div style="background: var(--surface); padding: 28px;">
+        <div style="font-family:'IBM Plex Mono',monospace; font-size:10px; font-weight:700; letter-spacing:0.15em; color:var(--sage); text-transform:uppercase; margin-bottom:8px;">PHASE 4 · Enterprise Story</div>
+        <h3 style="font-family:'IBM Plex Mono',monospace; font-size:13px; margin-bottom:8px;">AI-Powered RCA in LABS</h3>
+        <p style="font-size:13px; color:var(--muted); margin:0;">After causal trace replay, an LLM summarizes: "The payment.failed cascade originated from a latency spike in auth-service at 14:32, triggered by a deploy 8 minutes prior." Turns 2-hour RCAs into 10-minute reads.</p>
+      </div>
+      <div style="background: var(--surface); padding: 28px;">
+        <div style="font-family:'IBM Plex Mono',monospace; font-size:10px; font-weight:700; letter-spacing:0.15em; color:var(--sage); text-transform:uppercase; margin-bottom:8px;">PHASE 3 · Pipeline Co-pilot</div>
+        <h3 style="font-family:'IBM Plex Mono',monospace; font-size:13px; margin-bottom:8px;">Pipeline Co-pilot in UNITS</h3>
+        <p style="font-size:13px; color:var(--muted); margin:0;">"You're receiving Stripe payment.failed at 200/hour with no processing" → ISC suggests: "Add a Rate Limit unit → Slack notification → Dead Letter Queue." Reduces pipeline build time from hours to minutes.</p>
+      </div>
+      <div style="background: var(--surface); padding: 28px;">
+        <div style="font-family:'IBM Plex Mono',monospace; font-size:10px; font-weight:700; letter-spacing:0.15em; color:var(--sage); text-transform:uppercase; margin-bottom:8px;">MOAT · Long Term</div>
+        <h3 style="font-family:'IBM Plex Mono',monospace; font-size:13px; margin-bottom:8px;">AI Enrichment Unit (Marketplace)</h3>
+        <p style="font-size:13px; color:var(--muted); margin:0;">A paid unit in the marketplace: for each signal, call an LLM to classify, tag, or enrich the payload. ISC becomes the data pipeline for AI-native applications — the preprocessing layer before GPT-4.</p>
+      </div>
+      <div style="background: var(--surface); padding: 28px;">
+        <div style="font-family:'IBM Plex Mono',monospace; font-size:10px; font-weight:700; letter-spacing:0.15em; color:var(--sage); text-transform:uppercase; margin-bottom:8px;">S1 · Compliance AI</div>
+        <h3 style="font-family:'IBM Plex Mono',monospace; font-size:13px; margin-bottom:8px;">PII Detection + Auto-Redaction</h3>
+        <p style="font-size:13px; color:var(--muted); margin:0;">AI-powered PII scanner that identifies sensitive fields in signal payloads at ingest — not just regex matching, but semantic understanding of what constitutes PII in context. Automatic redaction before storage.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="logo">ISC · INTEGRATED SIGNAL CORE</div>
+  <div class="tagline" style="margin-top:8px;">Every distributed system already emits signals. ISC makes them intelligible.</div>
+  <div class="tagline" style="margin-top:24px; font-size:11px; color:#3D4A2A;">Internal Engineering Document · v0.1.0 · April 2026 · Not for External Distribution</div>
+</footer>
+
+<script>
+  // Scroll reveal
+  const reveals = document.querySelectorAll('.reveal');
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('visible'); } });
+  }, { threshold: 0.08 });
+  reveals.forEach(r => observer.observe(r));
+
+  // Smooth scroll
+  document.querySelectorAll('a[href^="#"]').forEach(a => {
+    a.addEventListener('click', e => {
+      e.preventDefault();
+      document.querySelector(a.getAttribute('href'))?.scrollIntoView({ behavior: 'smooth' });
+    });
+  });
+</script>
+</body>
+</html>
